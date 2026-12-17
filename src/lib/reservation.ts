@@ -1,39 +1,63 @@
-// Logique de réservation partagée entre le navigateur et le serveur (/api/reservations).
-import { FILMS, trouverFilm, type Film } from "@/data/films";
-import {
-  MAX_PLACES,
-  RANGS_CONFORT,
-  SNACKS,
-  SUPPLEMENT_CONFORT,
-  TARIFS,
-  type TarifId,
-} from "@/data/tarifs";
+// Logique de réservation partagée entre le navigateur et le serveur.
+// Aucun accès à la base ici : ce fichier ne contient que des types et des calculs.
+import { MAX_PLACES, SNACKS, TARIFS, prixPlace, type SnackId, type TarifId } from "@/data/tarifs";
 import { CINEMA } from "@/data/cinema";
 
-export const RANGS = ["A", "B", "C", "D", "E", "F"];
-export const SIEGES = [1, 2, 3, 4, 5, 6, 7, 8];
-export const JOURS_OUVERTS = 7;
+export type Film = {
+  id: string;
+  titre: string;
+  titreOriginal: string | null;
+  genres: string[];
+  minutes: number;
+  classement: string | null;
+  realisation: string | null;
+  distribution: string[];
+  synopsis: string;
+  affiche: string;
+  origine: string | null;
+  afrikfilm: boolean;
+};
 
-export type Paiement = "orange" | "mtn" | "guichet";
+export type Seance = {
+  id: number;
+  film: string;
+  debut: string; // ISO 8601, en UTC
+  jour: string; // AAAA-MM-JJ, heure de Yaoundé
+  heure: string; // HH:MM, heure de Yaoundé
+  salle: string;
+  version: string;
+};
+
+export type Paiement = "guichet" | "orange" | "mtn";
+
+/** Moyens de paiement ouverts. Mobile Money en ligne : à brancher (voir reprise.md). */
+export const PAIEMENTS_OUVERTS: Paiement[] = ["guichet"];
 
 export type Commande = {
-  film: string;
-  jour: string; // AAAA-MM-JJ, heure de Yaoundé
-  heure: string; // HH:MM
-  sieges: string[]; // ex. ["D4", "D5"]
+  seance: number;
+  sieges: string[]; // ex. ["G11", "G12"]
   billets: Partial<Record<TarifId, number>>;
-  snacks: Partial<Record<string, number>>;
+  snacks: Partial<Record<SnackId, number>>;
   nom: string;
   email: string;
   telephone: string;
   paiement: Paiement;
 };
 
+/** Billet tel que gardé sur l'appareil : il contient tout ce qu'il faut pour s'afficher hors ligne. */
 export type Billet = Commande & {
   ref: string;
+  film: string;
+  titre: string;
+  affiche: string;
+  minutes: number;
+  salle: string;
+  debut: string;
+  jour: string;
+  heure: string;
   total: number;
   creeLe: string;
-  statut: "paye" | "a-regler";
+  statut: "paye" | "a-regler" | "annule";
 };
 
 /* ---------- dates à l'heure de Yaoundé ---------- */
@@ -61,16 +85,15 @@ export function heureLocale(d: Date = new Date()): string {
   return fmtHeure.format(d);
 }
 
+/** Convertit un jour et une heure de Yaoundé (UTC+1 toute l'année) en date ISO UTC. */
+export function versIso(jour: string, heure: string): string {
+  return new Date(`${jour}T${heure}:00+01:00`).toISOString();
+}
+
 export function ajouterJours(jour: string, n: number): string {
   const [a, m, j] = jour.split("-").map(Number);
   const d = new Date(Date.UTC(a, m - 1, j + n));
   return d.toISOString().slice(0, 10);
-}
-
-/** Les jours où l'on peut réserver : aujourd'hui et les 6 suivants. */
-export function joursOuverts(maintenant: Date = new Date()): string[] {
-  const auj = jourLocal(maintenant);
-  return Array.from({ length: JOURS_OUVERTS }, (_, i) => ajouterJours(auj, i));
 }
 
 const JOURS_SEMAINE = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -80,6 +103,11 @@ export function libelleJour(jour: string, maintenant: Date = new Date()): string
   const auj = jourLocal(maintenant);
   if (jour === auj) return "Aujourd'hui";
   if (jour === ajouterJours(auj, 1)) return "Demain";
+  return libelleJourCourt(jour);
+}
+
+/** « Sam. 19 déc. », sans dépendre de la date du jour (utilisable au rendu serveur). */
+export function libelleJourCourt(jour: string): string {
   const [a, m, j] = jour.split("-").map(Number);
   const d = new Date(Date.UTC(a, m - 1, j));
   return majuscule(`${JOURS_SEMAINE[d.getUTCDay()].slice(0, 3)}. ${j} ${MOIS[m - 1]}`);
@@ -95,56 +123,64 @@ function majuscule(t: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-/** Une séance est passée si elle a commencé il y a plus de 15 minutes. */
-export function seancePassee(jour: string, heure: string, maintenant: Date = new Date()): boolean {
-  const auj = jourLocal(maintenant);
-  if (jour !== auj) return jour < auj;
-  const [h, m] = heure.split(":").map(Number);
-  const [hn, mn] = heureLocale(maintenant).split(":").map(Number);
-  return h * 60 + m + 15 < hn * 60 + mn;
+/** Les réservations ferment 15 minutes après le début de la séance. */
+export function seancePassee(s: Pick<Seance, "debut">, maintenant: Date = new Date()): boolean {
+  return new Date(s.debut).getTime() + 15 * 60_000 < maintenant.getTime();
+}
+
+export function duree(minutes: number): string {
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
+}
+
+/** Regroupe des séances par jour de Yaoundé, dans l'ordre chronologique. */
+export function parJour(seances: Seance[]): [string, Seance[]][] {
+  const m = new Map<string, Seance[]>();
+  for (const s of [...seances].sort((a, b) => a.debut.localeCompare(b.debut))) {
+    m.set(s.jour, [...(m.get(s.jour) ?? []), s]);
+  }
+  return [...m.entries()];
 }
 
 /* ---------- plan de salle ---------- */
 
-/**
- * Sièges déjà vendus pour une séance. Sans base de données, on simule une salle
- * déjà remplie à 30 % environ, toujours de la même façon pour une même séance.
- */
-export function siegesPris(film: string, jour: string, heure: string): Set<string> {
-  const cle = film + jour + heure;
-  const pris = new Set<string>();
-  for (const r of RANGS) {
-    for (const k of SIEGES) {
-      let h = 7;
-      for (const c of cle + r + k) h = (h * 33 + c.charCodeAt(0)) % 9973;
-      if (h % 10 < 3) pris.add(r + k);
-    }
-  }
-  return pris;
-}
+// Salle d'environ 300 places : 12 rangs (A au premier rang) de 24 fauteuils,
+// avec deux allées (6 | 12 | 6). Plan indicatif, à ajuster au plan réel de la salle.
+export const RANGS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
+export const BLOCS = [6, 12, 6];
+export const SIEGES = Array.from({ length: BLOCS.reduce((a, b) => a + b, 0) }, (_, i) => i + 1);
+export const TOUS_LES_SIEGES = new Set(RANGS.flatMap((r) => SIEGES.map((k) => r + k)));
 
-/** Choisit n sièges libres côte à côte, au centre de la salle de préférence. */
+/** Choisit n sièges libres côte à côte dans un même bloc, au centre de la salle de préférence. */
 export function meilleuresPlaces(n: number, pris: Set<string>): string[] | null {
-  const ordreRangs = ["D", "C", "E", "B", "F", "A"];
-  const centre = 4.5;
+  const ordreRangs = ["G", "H", "F", "I", "E", "J", "D", "K", "C", "L", "B", "A"];
+  const centre = (SIEGES.length + 1) / 2;
+  const blocs: [number, number][] = [];
+  let debutBloc = 1;
+  for (const t of BLOCS) {
+    blocs.push([debutBloc, debutBloc + t - 1]);
+    debutBloc += t;
+  }
   let mieux: string[] | null = null;
   let meilleurScore = Infinity;
   for (const [ri, r] of ordreRangs.entries()) {
-    for (let debut = 1; debut + n - 1 <= SIEGES.length; debut++) {
-      const places = Array.from({ length: n }, (_, i) => r + (debut + i));
-      if (places.some((p) => pris.has(p))) continue;
-      const score = ri * 10 + Math.abs(debut + (n - 1) / 2 - centre);
-      if (score < meilleurScore) {
-        meilleurScore = score;
-        mieux = places;
+    for (const [a, b] of blocs) {
+      for (let debut = a; debut + n - 1 <= b; debut++) {
+        const places = Array.from({ length: n }, (_, i) => r + (debut + i));
+        if (places.some((p) => pris.has(p))) continue;
+        const score = ri * 4 + Math.abs(debut + (n - 1) / 2 - centre);
+        if (score < meilleurScore) {
+          meilleurScore = score;
+          mieux = places;
+        }
       }
     }
   }
   return mieux;
 }
 
-export function estConfort(siege: string): boolean {
-  return RANGS_CONFORT.includes(siege[0]);
+/** Trie les sièges par rang puis par numéro (G2 avant G10). */
+export function trierSieges(s: string[]): string[] {
+  return [...s].sort((a, b) => a[0].localeCompare(b[0]) || Number(a.slice(1)) - Number(b.slice(1)));
 }
 
 /* ---------- prix ---------- */
@@ -153,21 +189,16 @@ export function nbBillets(billets: Commande["billets"]): number {
   return Object.values(billets).reduce<number>((a, n) => a + (n ?? 0), 0);
 }
 
-export function detailPrix(c: Pick<Commande, "sieges" | "billets" | "snacks">) {
+export function detailPrix(c: Pick<Commande, "billets" | "snacks">, film: Pick<Film, "afrikfilm">) {
   const lignesBillets = TARIFS.filter((t) => (c.billets[t.id] ?? 0) > 0).map((t) => ({
-    libelle: `${t.libelle} × ${c.billets[t.id]}`,
-    montant: t.prix * (c.billets[t.id] ?? 0),
+    libelle: `${t.libelle}${film.afrikfilm ? " (AFRIKFILM)" : ""} × ${c.billets[t.id]}`,
+    montant: prixPlace(t.id, film.afrikfilm) * (c.billets[t.id] ?? 0),
   }));
-  const confort = c.sieges.filter(estConfort).length;
   const lignesSnacks = SNACKS.filter((s) => (c.snacks[s.id] ?? 0) > 0).map((s) => ({
     libelle: `${s.titre} × ${c.snacks[s.id]}`,
     montant: s.prix * (c.snacks[s.id] ?? 0),
   }));
-  const lignes = [
-    ...lignesBillets,
-    ...(confort ? [{ libelle: `Supplément VIP × ${confort}`, montant: confort * SUPPLEMENT_CONFORT }] : []),
-    ...lignesSnacks,
-  ];
+  const lignes = [...lignesBillets, ...lignesSnacks];
   return { lignes, total: lignes.reduce((a, l) => a + l.montant, 0) };
 }
 
@@ -184,28 +215,22 @@ export function emailValide(e: string): boolean {
   return RE_EMAIL.test(e.trim());
 }
 
-export type Erreurs = Partial<Record<"film" | "seance" | "sieges" | "billets" | "nom" | "email" | "telephone" | "paiement", string>>;
+export type Erreurs = Partial<Record<"seance" | "sieges" | "billets" | "nom" | "email" | "telephone" | "paiement" | "serveur", string>>;
 
-export function verifierCommande(c: Commande, maintenant: Date = new Date()): Erreurs {
+/** Vérifie une commande. `pris` : sièges déjà réservés pour la séance. */
+export function verifierCommande(c: Commande, seance: Seance | undefined, pris: Set<string>, maintenant: Date = new Date()): Erreurs {
   const e: Erreurs = {};
-  const film: Film | undefined = trouverFilm(c.film);
-  if (!film) e.film = "Film inconnu.";
-  if (!joursOuverts(maintenant).includes(c.jour) || !film?.horaires.includes(c.heure)) {
-    e.seance = "Cette séance n'existe pas.";
-  } else if (seancePassee(c.jour, c.heure, maintenant)) {
-    e.seance = "Cette séance a déjà commencé.";
-  }
-  const valides = new Set(RANGS.flatMap((r) => SIEGES.map((k) => r + k)));
-  const pris = siegesPris(c.film, c.jour, c.heure);
+  if (!seance) e.seance = "Cette séance n'existe pas.";
+  else if (seancePassee(seance, maintenant)) e.seance = "Cette séance a déjà commencé.";
   if (!c.sieges.length) e.sieges = "Choisissez au moins un siège.";
   else if (c.sieges.length > MAX_PLACES) e.sieges = `${MAX_PLACES} places maximum par commande.`;
-  else if (new Set(c.sieges).size !== c.sieges.length || c.sieges.some((s) => !valides.has(s))) e.sieges = "Sièges invalides.";
-  else if (c.sieges.some((s) => pris.has(s))) e.sieges = "Un des sièges vient d'être pris.";
+  else if (new Set(c.sieges).size !== c.sieges.length || c.sieges.some((s) => !TOUS_LES_SIEGES.has(s))) e.sieges = "Sièges invalides.";
+  else if (c.sieges.some((s) => pris.has(s))) e.sieges = "Un des sièges vient d'être réservé. Choisissez-en un autre.";
   if (nbBillets(c.billets) !== c.sieges.length) e.billets = "Le nombre de billets doit égaler le nombre de sièges.";
   if (!c.nom.trim()) e.nom = "Indiquez votre nom.";
   if (!emailValide(c.email)) e.email = "Indiquez un e-mail comme nom@exemple.com.";
   if (!telephoneValide(c.telephone)) e.telephone = "Indiquez un numéro camerounais, par exemple 6 90 12 34 56.";
-  if (!["orange", "mtn", "guichet"].includes(c.paiement)) e.paiement = "Choisissez un moyen de paiement.";
+  if (!PAIEMENTS_OUVERTS.includes(c.paiement)) e.paiement = "Ce moyen de paiement n'est pas encore disponible.";
   return e;
 }
 
@@ -215,5 +240,3 @@ export function nouvelleReference(): string {
   crypto.getRandomValues(octets);
   return "MJ-" + Array.from(octets, (o) => alphabet[o % alphabet.length]).join("");
 }
-
-export { FILMS };

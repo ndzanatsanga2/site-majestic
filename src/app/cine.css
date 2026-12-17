@@ -505,3 +505,50 @@ a.chip { display: inline-flex; align-items: center; justify-content: center; }
 }
 .seat[data-vip]:not([disabled]):not([aria-pressed="true"]) { border-color: var(--amber); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ===== Données réelles : logo, plan 24 places, salle, crédits ===== */
+.logo-nuit { display: none; }
+[data-theme="night"] .logo .logo-jour { display: none; }
+[data-theme="night"] .logo .logo-nuit { display: block; }
+.logo-txt { display: inline-flex; flex-direction: column; gap: 2px; }
+.logo-txt small { font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ft .logo-ft img { width: auto; height: 56px; transform: none; }
+.ft .logo-ft:hover img { transform: none; }
+.ft .credit { color: var(--on-dark-soft); }
+.ft .credit a { text-decoration: underline; }
+
+.seats-scroll { width: 100%; overflow-x: auto; padding: 4px 0 8px; -webkit-overflow-scrolling: touch; }
+.seats-scroll .seats { max-width: 720px; min-width: 600px; gap: 5px; margin: 0 auto; }
+.seats-scroll .srow { grid-template-columns: 18px repeat(6, minmax(0, 1fr)) 12px repeat(12, minmax(0, 1fr)) 12px repeat(6, minmax(0, 1fr)) 18px; gap: 3px; font-size: 11px; }
+.seats-scroll .seat { min-width: 0; height: 28px; border-radius: 7px 7px 4px 4px; font-size: 10px; padding: 0; }
+@media (max-width: 640px) {
+  .seats-scroll .srow { grid-template-columns: 16px repeat(6, minmax(0, 1fr)) 10px repeat(12, minmax(0, 1fr)) 10px repeat(6, minmax(0, 1fr)) 16px; gap: 3px; }
+}
+
+small.vf { margin-left: 4px; font-size: 10px; font-weight: 500; letter-spacing: .06em; opacity: .65; }
+
+.prices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .prices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .prices { grid-template-columns: minmax(0, 1fr); } }
+
+ul.facts { list-style: none; margin: 0; padding: 0; }
+ul.facts li { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); background: var(--canvas); color: var(--ink); font-size: 13px; font-weight: 500; }
+
+.salle-zone { align-items: center; }
+.salle-photos { margin: 0; display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.salle-photos img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; border-radius: var(--r-lg); }
+.salle-photos img:last-child { margin-top: 48px; }
+@media (max-width: 640px) { .salle-photos { grid-template-columns: minmax(0, 1fr); } .salle-photos img:last-child { margin-top: 0; } .salle-photos img { min-height: 220px; } }
+
+.credits { display: grid; gap: 8px; margin: 0; }
+.credits div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+.credits dt { color: var(--muted); }
+.credits dd { margin: 0; color: var(--ink); }
+
+.horaires { border-collapse: collapse; font-size: 16px; }
+.horaires th { text-align: left; font-weight: 400; color: var(--muted); padding: 2px 24px 2px 0; }
+.horaires td { padding: 2px 0; font-variant-numeric: tabular-nums; }
+
+.carte-officielle { margin: 0 auto; max-width: 720px; display: grid; gap: 12px; }
+.carte-officielle img { width: 100%; border-radius: var(--r-lg); }
+.carte-officielle figcaption { color: var(--muted); text-align: center; }

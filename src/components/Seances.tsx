@@ -3,35 +3,44 @@
 import { use } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
-import { trouverFilm } from "@/data/films";
-import { joursOuverts, libelleJour, seancePassee } from "@/lib/reservation";
+import { libelleJour, parJour, seancePassee, type Seance } from "@/lib/reservation";
 
-/** Séances des 7 prochains jours, calculées à l'heure de Yaoundé. */
-export default function Seances({ filmId }: { filmId: string }) {
-  use(browser("Les séances dépendent de la date du jour."));
-  const film = trouverFilm(filmId);
-  if (!film) return null;
+/** Séances à venir d'un film, groupées par jour (heure de Yaoundé). */
+export default function Seances({ seances, titre }: { seances: Seance[]; titre: string }) {
+  use(browser("Les séances passées dépendent de l'heure actuelle."));
+  const jours = parJour(seances.filter((s) => !seancePassee(s)));
+  if (!jours.length) return <p className="b-sm">Aucune séance programmée pour le moment.</p>;
   return (
     <div className="days">
-      {joursOuverts().map((j) => (
+      {jours.map(([j, liste]) => (
         <div className="day" key={j}>
           <h3 className="t-sm">{libelleJour(j)}</h3>
           <div className="times">
-            {film.horaires.map((h) => {
-              const passe = seancePassee(j, h);
-              return passe ? (
-                <span key={h} className="chip" aria-disabled="true" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                  <span className="sr-only">Passée : </span>
-                  {h}
-                </span>
-              ) : (
-                <Link key={h} className="chip" href={`/reservation?film=${film.id}&jour=${j}&heure=${h}`} aria-label={`${libelleJour(j)} à ${h}`}>
-                  {h}
-                </Link>
-              );
-            })}
+            {liste.map((s) => (
+              <Link key={s.id} className="chip" href={`/reservation?seance=${s.id}`} aria-label={`Réserver ${titre}, ${libelleJour(j)} à ${s.heure}`}>
+                {s.heure}
+                <small className="vf">{s.version}</small>
+              </Link>
+            ))}
           </div>
         </div>
+      ))}
+    </div>
+  );
+}
+
+/** Les prochaines séances d'un film, sur la carte de l'affiche. */
+export function ProchainesSeances({ seances, titre, max = 3 }: { seances: Seance[]; titre: string; max?: number }) {
+  use(browser("Les séances passées dépendent de l'heure actuelle."));
+  const prochaines = seances.filter((s) => !seancePassee(s)).slice(0, max);
+  if (!prochaines.length) return <p className="b-sm">Plus de séance cette semaine.</p>;
+  return (
+    <div className="times">
+      {prochaines.map((s) => (
+        <Link key={s.id} className="chip" href={`/reservation?seance=${s.id}`} aria-label={`Réserver ${titre}, ${libelleJour(s.jour)} à ${s.heure}`}>
+          <small>{libelleJour(s.jour)}</small>
+          {s.heure}
+        </Link>
       ))}
     </div>
   );

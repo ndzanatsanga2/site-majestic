@@ -1,5 +1,6 @@
-// Prix en FCFA, repris des tarifs déjà présents dans le projet. Snacks : prix à confirmer.
-export type TarifId = "adulte" | "enfant" | "etudiant" | "senior";
+// Tarifs officiels du Majestic Yaoundé I University (grille tarifaire et carte de confiserie
+// publiées sur majesticcinema.cm, relevées le 17 décembre 2026). Prix en FCFA.
+export type TarifId = "standard" | "enfant" | "etudiant";
 
 export type Tarif = {
   id: TarifId;
@@ -9,19 +10,26 @@ export type Tarif = {
 };
 
 export const TARIFS: Tarif[] = [
-  { id: "adulte", libelle: "Adulte", prix: 7000, detail: "Place standard, toutes les séances." },
-  { id: "enfant", libelle: "Enfant", prix: 4000, detail: "De 3 à 12 ans." },
-  { id: "etudiant", libelle: "Étudiant", prix: 5000, detail: "Sur présentation de la carte étudiante." },
-  { id: "senior", libelle: "Senior", prix: 5000, detail: "60 ans et plus." },
+  { id: "standard", libelle: "Standard", prix: 3000, detail: "18 ans et plus, toutes les séances." },
+  { id: "enfant", libelle: "Enfant", prix: 2500, detail: "De 3 à 18 ans." },
+  {
+    id: "etudiant",
+    libelle: "Étudiant UY1",
+    prix: 1500,
+    detail: "Étudiants de l’Université de Yaoundé I, sur présentation de la carte de l’année en cours.",
+  },
 ];
 
-// Rangs VIP / Confort (fauteuils inclinables) : la place VIP coûte 12 000 FCFA,
-// soit 5 000 FCFA de plus que la place adulte. Le supplément s'ajoute à chaque tarif.
-export const SUPPLEMENT_CONFORT = 5000;
-export const RANGS_CONFORT = ["E", "F"];
+/** Tarif AFRIKFILM : prix de la place pour les films africains. */
+export const AFRIKFILM = 2000;
+
+/** Location des lunettes pour les séances en 3D. */
+export const LUNETTES_3D = 1000;
+
+export type SnackId = "popcorn-petit" | "popcorn-moyen" | "soda" | "boisson-plus" | "eau" | "chips" | "cookies";
 
 export type Snack = {
-  id: "popcorn" | "boisson" | "lunettes";
+  id: SnackId;
   titre: string;
   detail: string;
   prix: number;
@@ -29,9 +37,13 @@ export type Snack = {
 };
 
 export const SNACKS: Snack[] = [
-  { id: "popcorn", titre: "Pop-corn", detail: "Un grand seau, salé ou sucré au comptoir.", prix: 1500, img: "/img/popcorn.webp" },
-  { id: "boisson", titre: "Boisson", detail: "Fraîche, avec ou sans bulles.", prix: 1000, img: "/img/boisson.webp" },
-  { id: "lunettes", titre: "Lunettes 3D", detail: "Pour les séances en relief. À garder.", prix: 500, img: "/img/lunettes.webp" },
+  { id: "popcorn-petit", titre: "Pop-corn, petit", detail: "Le cornet Majestic.", prix: 1000, img: "/img/snack-popcorn.webp" },
+  { id: "popcorn-moyen", titre: "Pop-corn, moyen", detail: "Pour partager, ou pas.", prix: 1500, img: "/img/snack-popcorn.webp" },
+  { id: "soda", titre: "Soda", detail: "Top, Vimto, World Cola, Youzou ou D’jino, au choix au comptoir.", prix: 1000, img: "/img/snack-boissons.webp" },
+  { id: "boisson-plus", titre: "Bière ou énergisant", detail: "Castel, Beaufort, Chill ou Booster, au choix au comptoir.", prix: 1500, img: "/img/snack-boissons.webp" },
+  { id: "eau", titre: "Eau minérale", detail: "Bouteille fraîche.", prix: 500, img: "/img/snack-boissons.webp" },
+  { id: "chips", titre: "Chips La Fiesta", detail: "Le sachet.", prix: 1000, img: "/img/snack-biscuits.webp" },
+  { id: "cookies", titre: "Cookies Maxon", detail: "Le paquet.", prix: 1000, img: "/img/snack-biscuits.webp" },
 ];
 
 export const MAX_PLACES = 8;
@@ -41,6 +53,8 @@ export function fcfa(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f") + "\u00a0FCFA";
 }
 
-export function prixTarif(id: string): number {
-  return (TARIFS.find((t) => t.id === id) ?? TARIFS[0]).prix;
+/** Prix d'une place : le tarif AFRIKFILM plafonne le prix des films africains. */
+export function prixPlace(id: TarifId, afrikfilm: boolean): number {
+  const base = (TARIFS.find((t) => t.id === id) ?? TARIFS[0]).prix;
+  return afrikfilm ? Math.min(base, AFRIKFILM) : base;
 }

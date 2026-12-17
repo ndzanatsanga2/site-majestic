@@ -32,9 +32,13 @@ export default function Navbar() {
     <div className="hd-sticky">
       <header className="hd">
         <div className="wrap hd-in">
-          <Link className="logo" href="/" aria-label="Majestics, accueil">
-            <img src="/img/logo.webp" alt="" width={36} height={36} />
-            <span>Majestics</span>
+          <Link className="logo" href="/" aria-label="Majestic Cinéma Yaoundé I, accueil">
+            <img className="logo-jour" src="/img/logo-embleme.webp" alt="" width={36} height={36} />
+            <img className="logo-nuit" src="/img/logo-embleme-nuit.webp" alt="" width={36} height={36} />
+            <span className="logo-txt">
+              Majestic
+              <small>Yaoundé I</small>
+            </span>
           </Link>
           <nav className="nav" aria-label="Principale">
             {LIENS.map((l) => (

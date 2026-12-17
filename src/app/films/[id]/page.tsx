@@ -2,23 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FILMS, trouverFilm } from "@/data/films";
 import { Fleche } from "@/components/Icones";
 import Seances from "@/components/Seances";
+import { duree } from "@/lib/reservation";
+import { getFilm, getProgramme } from "@/lib/serveur/catalogue";
 
-export function generateStaticParams() {
-  return FILMS.map((f) => ({ id: f.id }));
+export async function generateStaticParams() {
+  const { films } = await getProgramme();
+  // Cache Components exige au moins un paramètre : un identifiant de réserve renvoie une page 404.
+  return films.length ? films.map((f) => ({ id: f.id })) : [{ id: "a-venir" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/films/[id]">): Promise<Metadata> {
-  const film = trouverFilm((await params).id);
-  return film ? { title: film.titre, description: film.synopsis } : {};
+  const r = await getFilm((await params).id);
+  return r ? { title: r.film.titre, description: r.film.synopsis } : {};
 }
 
 export default async function FicheFilm({ params }: PageProps<"/films/[id]">) {
-  const film = trouverFilm((await params).id);
-  if (!film) notFound();
-  const autres = FILMS.filter((f) => f.id !== film.id && f.genre === film.genre);
+  const r = await getFilm((await params).id);
+  if (!r) notFound();
+  const { film, seances } = r;
 
   return (
     <div className="wrap">
@@ -34,37 +37,50 @@ export default async function FicheFilm({ params }: PageProps<"/films/[id]">) {
           </nav>
           <div className="stack" style={{ gap: 16 }}>
             <h1 className="d-xl">{film.titre}</h1>
+            {film.titreOriginal && film.titreOriginal !== film.titre && <p className="b-sm">Titre original : {film.titreOriginal}</p>}
             <p className="lead">{film.synopsis}</p>
             <div className="facts">
-              <span>{film.genre}</span>
-              <span>{film.duree}</span>
-              <span>{film.classement}</span>
-              <span>{film.salle}</span>
-              {film.relief && <span>3D</span>}
+              {film.genres.map((g) => (
+                <span key={g}>{g}</span>
+              ))}
+              <span>{duree(film.minutes)}</span>
+              <span>{seances[0]?.version ?? "VF"}</span>
+              {film.classement && <span>{film.classement}</span>}
+              {film.afrikfilm && <span>AFRIKFILM</span>}
             </div>
+            {(film.realisation || film.distribution.length > 0) && (
+              <dl className="credits b-sm">
+                {film.realisation && (
+                  <div>
+                    <dt>Réalisation</dt>
+                    <dd>{film.realisation}</dd>
+                  </div>
+                )}
+                {film.distribution.length > 0 && (
+                  <div>
+                    <dt>Avec</dt>
+                    <dd>{film.distribution.join(", ")}</dd>
+                  </div>
+                )}
+                {film.origine && (
+                  <div>
+                    <dt>Origine</dt>
+                    <dd>{film.origine}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
           <div className="stack" style={{ gap: 16 }}>
             <h2 className="d-sm">Les séances</h2>
             <Suspense fallback={<p className="b-sm">Chargement des séances…</p>}>
-              <Seances filmId={film.id} />
+              <Seances seances={seances} titre={film.titre} />
             </Suspense>
           </div>
           <Link className="btn btn-p" href={`/reservation?film=${film.id}`} style={{ alignSelf: "flex-start" }}>
             Réserver ce film
             <Fleche />
           </Link>
-          {autres.length > 0 && (
-            <div className="stack" style={{ gap: 12 }}>
-              <h2 className="t-md">Dans le même genre</h2>
-              <div className="times">
-                {autres.map((f) => (
-                  <Link key={f.id} className="chip" href={`/films/${f.id}`}>
-                    {f.titre}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

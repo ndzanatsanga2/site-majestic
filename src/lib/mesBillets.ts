@@ -19,7 +19,8 @@ function lire(): Billet[] {
     brut = r;
     try {
       const v = r ? JSON.parse(r) : [];
-      cache = Array.isArray(v) ? v : [];
+      // Les billets de l'ancienne version du site (sans titre ni date) sont ignorés.
+      cache = Array.isArray(v) ? v.filter((b) => b && typeof b.titre === "string" && typeof b.debut === "string") : [];
     } catch {
       cache = [];
     }
@@ -56,9 +57,4 @@ export function useMesBillets(): Billet[] {
     lire,
     () => VIDE,
   );
-}
-
-/** Sièges que cet appareil a déjà réservés pour une séance (ils apparaissent pris). */
-export function siegesDejaReserves(liste: Billet[], film: string, jour: string, heure: string): string[] {
-  return liste.filter((b) => b.film === film && b.jour === jour && b.heure === heure).flatMap((b) => b.sieges);
 }

@@ -1,28 +1,33 @@
 "use client";
 
-import { use, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, use, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { FILMS, trouverFilm } from "@/data/films";
-import { MAX_PLACES, RANGS_CONFORT, SNACKS, SUPPLEMENT_CONFORT, TARIFS, fcfa, type TarifId } from "@/data/tarifs";
+import { CINEMA } from "@/data/cinema";
+import { MAX_PLACES, SNACKS, TARIFS, fcfa, prixPlace, type SnackId, type TarifId } from "@/data/tarifs";
 import {
+  BLOCS,
+  PAIEMENTS_OUVERTS,
   RANGS,
   SIEGES,
   detailPrix,
+  duree,
   emailValide,
-  joursOuverts,
   libelleJour,
   meilleuresPlaces,
+  parJour,
   seancePassee,
-  siegesPris,
   telephoneValide,
+  trierSieges,
   type Billet as TBillet,
   type Commande,
   type Erreurs,
+  type Film,
   type Paiement,
+  type Seance,
 } from "@/lib/reservation";
-import { ajouterBillet, siegesDejaReserves, useMesBillets } from "@/lib/mesBillets";
+import { ajouterBillet } from "@/lib/mesBillets";
 import Billet from "./Billet";
 import { Fleche, Moins, Plus } from "./Icones";
 
@@ -35,12 +40,12 @@ const ETAPES = [
 ];
 
 const PAIEMENTS: { id: Paiement; t: string; d: string }[] = [
-  { id: "orange", t: "Orange Money", d: "Validation sur votre téléphone." },
-  { id: "mtn", t: "MTN Mobile Money", d: "Validation sur votre téléphone." },
-  { id: "guichet", t: "Au guichet", d: "Réglez 20 min avant la séance." },
+  { id: "guichet", t: "Au guichet", d: "Réglez au moins 20 min avant la séance, avec votre référence." },
+  { id: "orange", t: "Orange Money", d: "Bientôt disponible en ligne." },
+  { id: "mtn", t: "MTN Mobile Money", d: "Bientôt disponible en ligne." },
 ];
 
-const REDUITS = TARIFS.filter((t) => t.id !== "adulte");
+const REDUITS = TARIFS.filter((t) => t.id !== "standard");
 
 function Compteur({ n, min = 0, max, onChange, libelle }: { n: number; min?: number; max: number; onChange: (n: number) => void; libelle: string }) {
   return (
@@ -56,62 +61,96 @@ function Compteur({ n, min = 0, max, onChange, libelle }: { n: number; min?: num
   );
 }
 
-export default function Reservation() {
-  // Les dates et les billets déjà achetés n'existent que dans le navigateur.
-  use(browser("Les séances dépendent de la date du jour et des billets gardés sur cet appareil."));
-  const params = useSearchParams();
-  const mesBillets = useMesBillets();
-  const jours = useMemo(() => joursOuverts(), []);
+type Plan = { pour: number; pris: Set<string>; ouvert: boolean } | { pour: number; erreur: true };
 
-  const filmInitial = trouverFilm(params.get("film")) ?? FILMS[0];
-  const jourInitial = jours.includes(params.get("jour") ?? "") ? params.get("jour")! : jours[0];
-  const heureParam = params.get("heure");
-  const heureInitiale =
-    heureParam && filmInitial.horaires.includes(heureParam) && !seancePassee(jourInitial, heureParam) ? heureParam : null;
+export default function Reservation({ films, seances }: { films: Film[]; seances: Seance[] }) {
+  // Les séances passées dépendent de l'heure du navigateur.
+  use(browser("Les séances disponibles dépendent de l'heure actuelle."));
+  const params = useSearchParams();
+  const aVenir = useMemo(() => seances.filter((s) => !seancePassee(s)), [seances]);
+  const filmsAVenir = useMemo(() => films.filter((f) => aVenir.some((s) => s.film === f.id)), [films, aVenir]);
+
+  const seanceParam = aVenir.find((s) => s.id === Number(params.get("seance")));
+  const filmInitial =
+    films.find((f) => f.id === (seanceParam?.film ?? params.get("film")) && aVenir.some((s) => s.film === f.id)) ?? filmsAVenir[0];
 
   const [etape, setEtape] = useState(1);
-  const [filmId, setFilmId] = useState(filmInitial.id);
-  const [jour, setJour] = useState(jourInitial);
-  const [heure, setHeure] = useState<string | null>(heureInitiale);
+  const [filmId, setFilmId] = useState(filmInitial?.id ?? "");
+  const [seanceId, setSeanceId] = useState<number | null>(seanceParam?.id ?? null);
   const [sieges, setSieges] = useState<string[]>([]);
   const [reduits, setReduits] = useState<Partial<Record<TarifId, number>>>({});
-  const [snacks, setSnacks] = useState<Record<string, number>>({});
+  const [snacks, setSnacks] = useState<Partial<Record<SnackId, number>>>({});
   const [v, setV] = useState({ nom: "", email: "", telephone: "" });
-  const [paiement, setPaiement] = useState<Paiement>("orange");
+  const [paiement, setPaiement] = useState<Paiement>("guichet");
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [envoi, setEnvoi] = useState(false);
   const [billet, setBillet] = useState<TBillet | null>(null);
   const [nbAuto, setNbAuto] = useState(2);
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [rechargement, setRechargement] = useState(0);
   const haut = useRef<HTMLOListElement>(null);
 
-  const film = trouverFilm(filmId)!;
+  const film = films.find((f) => f.id === filmId);
+  const seance = aVenir.find((s) => s.id === seanceId);
+  const seancesFilm = useMemo(() => parJour(aVenir.filter((s) => s.film === filmId)), [aVenir, filmId]);
 
   useEffect(() => {
     haut.current?.scrollIntoView({ block: "start" });
   }, [etape]);
 
-  const pris = useMemo(() => {
-    if (!heure) return new Set<string>();
-    const p = siegesPris(filmId, jour, heure);
-    siegesDejaReserves(mesBillets, filmId, jour, heure).forEach((s) => p.add(s));
-    return p;
-  }, [filmId, jour, heure, mesBillets]);
+  // Sièges déjà réservés : demandés au serveur à chaque arrivée sur le plan.
+  useEffect(() => {
+    if (etape !== 2 || !seanceId) return;
+    let annule = false;
+    fetch(`/api/seances/${seanceId}/sieges`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r)))
+      .then((d: { pris: string[]; ouvert: boolean }) => {
+        if (annule) return;
+        const pris = new Set(d.pris);
+        setPlan({ pour: seanceId, pris, ouvert: d.ouvert });
+        setSieges((sel) => sel.filter((x) => !pris.has(x)));
+      })
+      .catch(() => !annule && setPlan({ pour: seanceId, erreur: true }));
+    return () => {
+      annule = true;
+    };
+  }, [etape, seanceId, rechargement]);
 
-  // Billets : les tarifs réduits choisis, le reste en tarif adulte.
+  const planPret = plan && plan.pour === seanceId && !("erreur" in plan) ? plan : null;
+  const pris = planPret?.pris ?? new Set<string>();
+
+  // Billets : les tarifs réduits choisis, le reste au tarif standard.
   const nbReduits = REDUITS.reduce((a, t) => a + (reduits[t.id] ?? 0), 0);
-  const billets: Partial<Record<TarifId, number>> = { ...reduits, adulte: Math.max(0, sieges.length - nbReduits) };
-  const prix = detailPrix({ sieges, billets, snacks });
+  const billets: Partial<Record<TarifId, number>> = { ...reduits, standard: Math.max(0, sieges.length - nbReduits) };
+  const prix = detailPrix({ billets, snacks }, { afrikfilm: !!film?.afrikfilm });
 
-  const changerSeance = (o: { film?: string; jour?: string; heure?: string | null }) => {
-    if (o.film !== undefined) setFilmId(o.film);
-    if (o.jour !== undefined) setJour(o.jour);
-    if ("heure" in o) setHeure(o.heure ?? null);
+  if (!film) {
+    return (
+      <div className="wrap stack" style={{ gap: 24, padding: "64px var(--gutter) 96px" }}>
+        <h1 className="d-lg">Pas de séance à réserver pour l’instant</h1>
+        <p className="lead">
+          Le programme de la semaine prochaine arrive bientôt. Pour toute question, appelez le{" "}
+          <a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a>.
+        </p>
+      </div>
+    );
+  }
+
+  const choisirFilm = (id: string) => {
+    setFilmId(id);
+    setSeanceId(null);
+    setSieges([]);
+    setReduits({});
+  };
+
+  const choisirSeance = (id: number) => {
+    setSeanceId(id);
     setSieges([]);
     setReduits({});
   };
 
   const basculerSiege = (id: string) => {
-    const n = sieges.includes(id) ? sieges.filter((x) => x !== id) : sieges.length < MAX_PLACES ? [...sieges, id].sort() : sieges;
+    const n = sieges.includes(id) ? sieges.filter((x) => x !== id) : sieges.length < MAX_PLACES ? trierSieges([...sieges, id]) : sieges;
     setSieges(n);
     // Garder des tarifs réduits cohérents avec le nombre de sièges.
     let trop = nbReduits - n.length;
@@ -146,7 +185,7 @@ export default function Reservation() {
       (e.currentTarget.elements.namedItem(premier) as HTMLInputElement | null)?.focus();
       return;
     }
-    const commande: Commande = { film: filmId, jour, heure: heure!, sieges, billets, snacks, ...v, paiement };
+    const commande: Commande = { seance: seanceId!, sieges, billets, snacks, ...v, paiement };
     setEnvoi(true);
     try {
       const r = await fetch("/api/reservations", {
@@ -154,16 +193,17 @@ export default function Reservation() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(commande),
       });
-      const data = await r.json();
+      const data = await r.json().catch(() => ({}));
       if (!r.ok) {
-        setErreurs(data.erreurs ?? { paiement: "La réservation n'a pas abouti." });
+        setErreurs(data.erreurs ?? { serveur: "La réservation n'a pas abouti. Réessayez." });
+        if (data.erreurs?.sieges) setRechargement((x) => x + 1);
         return;
       }
       ajouterBillet(data.billet);
       setBillet(data.billet);
       setEtape(5);
     } catch {
-      setErreurs({ paiement: "Connexion impossible. Vérifiez votre réseau et réessayez." });
+      setErreurs({ serveur: "Connexion impossible. Vérifiez votre réseau et réessayez." });
     } finally {
       setEnvoi(false);
     }
@@ -171,7 +211,7 @@ export default function Reservation() {
 
   const recommencer = () => {
     setEtape(1);
-    setHeure(null);
+    setSeanceId(null);
     setSieges([]);
     setReduits({});
     setSnacks({});
@@ -180,15 +220,16 @@ export default function Reservation() {
   };
 
   const aide =
-    etape === 1 && !heure
-      ? "Choisissez un horaire pour continuer."
+    etape === 1 && !seance
+      ? "Choisissez une séance pour continuer."
       : etape === 2 && !sieges.length
         ? "Choisissez au moins un siège."
         : etape === 2 && sieges.length === MAX_PLACES
           ? `${MAX_PLACES} places maximum par commande.`
           : "";
 
-  const erreursServeur = (["film", "seance", "sieges", "billets", "paiement"] as const).filter((k) => erreurs[k]);
+  const erreursServeur = (["seance", "sieges", "billets", "paiement", "serveur"] as const).filter((k) => erreurs[k]);
+  const fermeEnLigne = planPret && !planPret.ouvert;
 
   return (
     <div className="wrap stack" style={{ gap: 48, paddingTop: 32, paddingBottom: 96 }}>
@@ -219,11 +260,11 @@ export default function Reservation() {
             {etape === 1 && (
               <section className="stepbox">
                 <h1 className="d-lg">
-                  Quel film, <em>quelle heure ?</em>
+                  Quel film, <em>quelle séance ?</em>
                 </h1>
                 <div className="pick">
-                  {FILMS.map((f) => (
-                    <button key={f.id} type="button" aria-label={f.titre} aria-pressed={f.id === filmId} onClick={() => changerSeance({ film: f.id, heure: null })}>
+                  {filmsAVenir.map((f) => (
+                    <button key={f.id} type="button" aria-label={f.titre} aria-pressed={f.id === filmId} onClick={() => choisirFilm(f.id)}>
                       <img src={f.affiche} alt="" />
                     </button>
                   ))}
@@ -232,47 +273,38 @@ export default function Reservation() {
                   <h2 className="d-md">{film.titre}</h2>
                   <p className="lead">{film.synopsis}</p>
                   <p className="b-sm">
-                    {film.genre}, {film.duree} · {film.classement} · {film.salle}
-                    {film.relief ? " · en 3D" : ""}
+                    {film.genres.join(", ")} · {duree(film.minutes)}
+                    {film.realisation ? ` · de ${film.realisation}` : ""}
+                    {film.afrikfilm ? " · tarif AFRIKFILM" : ""}
                   </p>
                 </div>
-                <div className="stack" style={{ gap: 12 }}>
-                  <h3 className="t-sm">Le jour</h3>
-                  <div className="times">
-                    {jours.map((d) => (
-                      <button key={d} type="button" className="chip" aria-pressed={d === jour} onClick={() => changerSeance({ jour: d, heure: heure && !seancePassee(d, heure) ? heure : null })}>
-                        {libelleJour(d)}
-                      </button>
+                <div className="stack" style={{ gap: 16 }}>
+                  <h3 className="t-sm">Les séances</h3>
+                  <div className="days">
+                    {seancesFilm.map(([jour, liste]) => (
+                      <div className="day" key={jour}>
+                        <h4 className="t-sm">{libelleJour(jour)}</h4>
+                        <div className="times">
+                          {liste.map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              className="chip"
+                              aria-pressed={s.id === seanceId}
+                              aria-label={`${libelleJour(jour)} à ${s.heure}, ${s.version}`}
+                              onClick={() => choisirSeance(s.id)}
+                            >
+                              {s.heure}
+                              <small className="vf">{s.version}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>
-                <div className="stack" style={{ gap: 12 }}>
-                  <h3 className="t-sm">L’horaire</h3>
-                  <div className="times">
-                    {film.horaires.map((h) => {
-                      const passe = seancePassee(jour, h);
-                      return (
-                        <button
-                          key={h}
-                          type="button"
-                          className="chip"
-                          aria-pressed={h === heure}
-                          aria-disabled={passe || undefined}
-                          disabled={passe}
-                          title={passe ? "Séance déjà commencée" : undefined}
-                          onClick={() => changerSeance({ heure: h })}
-                        >
-                          {h}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {film.horaires.every((h) => seancePassee(jour, h)) && (
-                    <p className="b-sm">Les séances de ce jour sont passées. Choisissez demain.</p>
-                  )}
-                </div>
                 <div className="row" style={{ gap: 24, flexWrap: "wrap" }}>
-                  <button type="button" className="btn btn-p" disabled={!heure} onClick={() => setEtape(2)}>
+                  <button type="button" className="btn btn-p" disabled={!seance} onClick={() => setEtape(2)}>
                     Choisir mes places
                     <Fleche />
                   </button>
@@ -283,36 +315,54 @@ export default function Reservation() {
               </section>
             )}
 
-            {etape === 2 && heure && (
+            {etape === 2 && seance && (
               <section className="stepbox">
                 <div className="stack" style={{ gap: 12 }}>
                   <h1 className="d-lg">
                     Où vous <em>asseyez-vous ?</em>
                   </h1>
                   <p className="lead">
-                    Touchez les sièges, ou laissez-nous trouver les mieux placés. Rangs {RANGS_CONFORT.join(" et ")} : fauteuils VIP
-                    inclinables (+{fcfa(SUPPLEMENT_CONFORT)}).
+                    {CINEMA.places} places environ, écran en haut. Touchez les sièges, ou laissez-nous trouver les mieux placés.
                   </p>
                 </div>
                 <div className="room-box">
                   <div className="screen">
                     <img src={film.affiche} alt="" />
                   </div>
-                  <div className="seats" role="group" aria-label="Plan de la salle, écran en haut">
-                    {RANGS.map((r) => (
-                      <div className="srow" key={r}>
-                        <span>{r}</span>
-                        {SIEGES.slice(0, 4).map((k) => (
-                          <Siege key={k} id={r + k} pris={pris} sieges={sieges} onClick={basculerSiege} />
+                  {plan && "erreur" in plan && plan.pour === seanceId ? (
+                    <div className="err-box" role="alert" style={{ background: "transparent" }}>
+                      <p>Le plan de la salle n’a pas pu être chargé.</p>
+                      <button type="button" className="tlink" style={{ color: "var(--on-dark)" }} onClick={() => setRechargement((x) => x + 1)}>
+                        Réessayer
+                      </button>
+                    </div>
+                  ) : !planPret ? (
+                    <p className="b-sm" style={{ color: "var(--on-dark-soft)" }} aria-live="polite">
+                      <span className="spin" aria-hidden="true" /> Chargement des places libres…
+                    </p>
+                  ) : (
+                    <div className="seats-scroll">
+                      <div className="seats" role="group" aria-label="Plan de la salle, écran en haut">
+                        {RANGS.map((r) => (
+                          <div className="srow" key={r}>
+                            <span>{r}</span>
+                            {BLOCS.map((taille, b) => {
+                              const debut = BLOCS.slice(0, b).reduce((a, x) => a + x, 0);
+                              return (
+                                <Fragment key={b}>
+                                  {b > 0 && <span />}
+                                  {SIEGES.slice(debut, debut + taille).map((k) => (
+                                    <Siege key={k} id={r + k} pris={pris} sieges={sieges} onClick={basculerSiege} />
+                                  ))}
+                                </Fragment>
+                              );
+                            })}
+                            <span>{r}</span>
+                          </div>
                         ))}
-                        <span />
-                        {SIEGES.slice(4).map((k) => (
-                          <Siege key={k} id={r + k} pris={pris} sieges={sieges} onClick={basculerSiege} />
-                        ))}
-                        <span />
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  )}
                   <div className="legend">
                     <span>
                       <i />
@@ -324,9 +374,8 @@ export default function Reservation() {
                     </span>
                     <span>
                       <i style={{ background: "repeating-linear-gradient(45deg, #6c6a64 0 2px, transparent 2px 5px)", borderColor: "transparent" }} />
-                      Pris
+                      Réservé
                     </span>
-                    <span>Rangs {RANGS_CONFORT.join(", ")} : VIP</span>
                   </div>
                   <div className="row" style={{ gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
                     <label className="b-sm" htmlFor="nb-auto" style={{ color: "var(--on-dark-soft)" }}>
@@ -339,7 +388,13 @@ export default function Reservation() {
                         </option>
                       ))}
                     </select>
-                    <button type="button" className="btn btn-d" onClick={choisirMeilleures} style={{ border: "1px solid var(--on-dark-soft)" }}>
+                    <button
+                      type="button"
+                      className="btn btn-d"
+                      onClick={choisirMeilleures}
+                      disabled={!planPret}
+                      style={{ border: "1px solid var(--on-dark-soft)" }}
+                    >
                       Meilleures places
                     </button>
                   </div>
@@ -349,19 +404,20 @@ export default function Reservation() {
                   <div className="stack" style={{ gap: 12 }}>
                     <h2 className="t-md">Qui vient ?</h2>
                     <p className="b-sm">
-                      Par défaut, chaque place est au tarif adulte ({fcfa(TARIFS[0].prix)}). Indiquez les tarifs réduits, justificatif demandé
-                      à l’entrée.
+                      Par défaut, chaque place est au tarif standard ({fcfa(prixPlace("standard", film.afrikfilm))}). Indiquez les tarifs
+                      réduits : justificatif demandé à l’entrée.
+                      {film.afrikfilm ? " Film africain : tarif AFRIKFILM appliqué." : ""}
                     </p>
                     <div className="tix">
                       <div className="tix-row">
                         <div>
-                          <p className="t-sm">Adulte</p>
+                          <p className="t-sm">{TARIFS[0].libelle}</p>
                           <p className="b-sm">{TARIFS[0].detail}</p>
                         </div>
                         <output className="t-sm" style={{ minWidth: 132, textAlign: "center" }}>
-                          {billets.adulte}
+                          {billets.standard}
                         </output>
-                        <span className="price">{fcfa(TARIFS[0].prix)}</span>
+                        <span className="price">{fcfa(prixPlace("standard", film.afrikfilm))}</span>
                       </div>
                       {REDUITS.map((t) => (
                         <div className="tix-row" key={t.id}>
@@ -371,11 +427,11 @@ export default function Reservation() {
                           </div>
                           <Compteur
                             n={reduits[t.id] ?? 0}
-                            max={(reduits[t.id] ?? 0) + (billets.adulte ?? 0)}
+                            max={(reduits[t.id] ?? 0) + (billets.standard ?? 0)}
                             libelle={t.libelle}
                             onChange={(n) => setReduits({ ...reduits, [t.id]: n })}
                           />
-                          <span className="price">{fcfa(t.prix)}</span>
+                          <span className="price">{fcfa(prixPlace(t.id, film.afrikfilm))}</span>
                         </div>
                       ))}
                     </div>
@@ -403,7 +459,7 @@ export default function Reservation() {
                   <h1 className="d-lg">
                     Un petit creux <em>avant le film ?</em>
                   </h1>
-                  <p className="lead">C’est facultatif. Tout vous attend au comptoir, avec votre référence.</p>
+                  <p className="lead">C’est facultatif. Tout vous attend au comptoir, avec votre référence. Prix de la carte du Majestic.</p>
                 </div>
                 <div>
                   {SNACKS.map((s) => (
@@ -432,14 +488,19 @@ export default function Reservation() {
             {etape === 4 && (
               <form className="stepbox" noValidate onSubmit={payer}>
                 <h1 className="d-lg">
-                  On l’envoie <em>à qui ?</em>
+                  La réservation est <em>à quel nom ?</em>
                 </h1>
+                {fermeEnLigne && (
+                  <div className="notice" role="status">
+                    La réservation en ligne n’est pas encore ouverte. Réservez au {CINEMA.telephone} ou directement au guichet.
+                  </div>
+                )}
                 <div className="stack" style={{ gap: 20, maxWidth: 560 }}>
                   <Champ id="nom" label="Nom et prénom" type="text" auto="name" valeur={v.nom} erreur={erreurs.nom} onChange={(x) => setV({ ...v, nom: x })} />
                   <Champ id="email" label="E-mail" type="email" auto="email" valeur={v.email} erreur={erreurs.email} onChange={(x) => setV({ ...v, email: x })} />
                   <Champ
                     id="telephone"
-                    label="Téléphone (Mobile Money)"
+                    label="Téléphone"
                     type="tel"
                     auto="tel"
                     placeholder="6 90 12 34 56"
@@ -451,19 +512,18 @@ export default function Reservation() {
                 <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
                   <h2 className="t-sm">Le paiement</h2>
                   <div className="pays" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
-                    {PAIEMENTS.map((p) => (
-                      <button key={p.id} type="button" aria-pressed={paiement === p.id} onClick={() => setPaiement(p.id)}>
-                        {p.t}
-                        <span className="b-sm" style={{ display: "block", fontWeight: 400, color: "var(--muted)" }}>
-                          {p.d}
-                        </span>
-                      </button>
-                    ))}
+                    {PAIEMENTS.map((p) => {
+                      const dispo = PAIEMENTS_OUVERTS.includes(p.id);
+                      return (
+                        <button key={p.id} type="button" aria-pressed={paiement === p.id} disabled={!dispo} onClick={() => setPaiement(p.id)}>
+                          {p.t}
+                          <span className="b-sm" style={{ display: "block", fontWeight: 400, color: "var(--muted)" }}>
+                            {p.d}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="b-sm">
-                    Paiement mobile : <span className="todo">[À BRANCHER sur Orange Money / MTN MoMo]</span>. Pour l’instant, aucun montant
-                    n’est débité.
-                  </p>
                 </div>
                 {erreursServeur.length > 0 && (
                   <div className="err-box" role="alert">
@@ -477,7 +537,7 @@ export default function Reservation() {
                     )}
                   </div>
                 )}
-                <button type="submit" className="btn btn-p" style={{ alignSelf: "flex-start" }} disabled={envoi}>
+                <button type="submit" className="btn btn-p" style={{ alignSelf: "flex-start" }} disabled={envoi || !!fermeEnLigne}>
                   {envoi ? (
                     <>
                       <span className="spin" aria-hidden="true" />
@@ -485,7 +545,7 @@ export default function Reservation() {
                     </>
                   ) : (
                     <>
-                      {paiement === "guichet" ? "Réserver" : "Payer"} {fcfa(prix.total)}
+                      Réserver, {fcfa(prix.total)} à régler au guichet
                       <Fleche />
                     </>
                   )}
@@ -500,14 +560,14 @@ export default function Reservation() {
               <div>
                 <h2 className="d-sm">{film.titre}</h2>
                 <p className="b-sm">
-                  {film.duree} · {film.salle}
+                  {duree(film.minutes)} · {seance?.salle ?? "Salle principale"}
                 </p>
               </div>
             </div>
             <dl>
               <div>
                 <dt>Séance</dt>
-                <dd>{heure ? `${libelleJour(jour)}, ${heure}` : "À choisir"}</dd>
+                <dd>{seance ? `${libelleJour(seance.jour)}, ${seance.heure} (${seance.version})` : "À choisir"}</dd>
               </div>
               <div>
                 <dt>Places</dt>
@@ -535,9 +595,8 @@ export default function Reservation() {
               Bonne séance{billet.nom.trim() ? `, ${billet.nom.trim().split(" ")[0]}` : ""} <em>!</em>
             </h1>
             <p className="lead">
-              {billet.statut === "a-regler"
-                ? `Vos places sont réservées. Réglez ${fcfa(billet.total)} au guichet au moins 20 minutes avant la séance, avec la référence ${billet.ref}.`
-                : "Votre billet est prêt. Montrez le QR code à l’entrée. Il reste dans « Mes billets » sur cet appareil."}
+              Vos places sont réservées. Réglez {fcfa(billet.total)} au guichet au moins 20 minutes avant la séance, avec la référence{" "}
+              {billet.ref}. Le billet reste dans « Mes billets » sur cet appareil.
             </p>
           </div>
           <Billet billet={billet} festif />
@@ -557,14 +616,12 @@ export default function Reservation() {
 
 function Siege({ id, pris, sieges, onClick }: { id: string; pris: Set<string>; sieges: string[]; onClick: (id: string) => void }) {
   const occupe = pris.has(id);
-  const vip = RANGS_CONFORT.includes(id[0]);
   return (
     <button
       type="button"
       className="seat"
-      aria-label={`Rang ${id[0]}, siège ${id.slice(1)}${vip ? ", VIP" : ""}${occupe ? ", pris" : ""}`}
+      aria-label={`Rang ${id[0]}, siège ${id.slice(1)}${occupe ? ", réservé" : ""}`}
       aria-pressed={sieges.includes(id)}
-      data-vip={vip || undefined}
       disabled={occupe}
       onClick={() => onClick(id)}
     >
