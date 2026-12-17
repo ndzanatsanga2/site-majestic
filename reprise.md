@@ -18,6 +18,8 @@ Design : maquette « Séance » (`src/app/cine.css`), images dans `public/img/`.
 - Sans `DATABASE_URL` : le programme vient du fichier, la réservation en ligne est fermée (503) et le site invite à appeler ou à venir au guichet.
 - Programme mis en cache (tag `programme`, quelques minutes).
 
+- Hébergement : base Neon (offre gratuite) à Francfort, branchée au projet Vercel ; les fonctions du site tournent aussi à Francfort (`vercel.json`). Chaque déploiement de prévisualisation reçoit sa propre copie de la base (branche Neon).
+
 ## Mise à jour hebdomadaire
 Remplacer les séances dans `src/data/programme.json` (et les films si besoin, avec leur affiche dans `public/img/`), puis pousser sur `master` : le déploiement ajoute les nouvelles séances à la base.
 
