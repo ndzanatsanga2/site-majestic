@@ -3,7 +3,6 @@
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
-import { trouverFilm } from "@/data/films";
 import { fcfa } from "@/data/tarifs";
 import { libelleJour, seancePassee } from "@/lib/reservation";
 import { supprimerBillet, useMesBillets } from "@/lib/mesBillets";
@@ -29,26 +28,24 @@ export default function MesBillets() {
     );
   }
 
-  const tries = [...billets].sort((a, b) => (a.jour + a.heure).localeCompare(b.jour + b.heure));
-  const aVenir = tries.filter((b) => !seancePassee(b.jour, b.heure));
-  const passes = tries.filter((b) => seancePassee(b.jour, b.heure)).reverse();
+  const tries = [...billets].sort((a, b) => a.debut.localeCompare(b.debut));
+  const aVenir = tries.filter((b) => !seancePassee(b));
+  const passes = tries.filter((b) => seancePassee(b)).reverse();
 
   const ligne = (b: (typeof billets)[number], passe: boolean) => {
-    const film = trouverFilm(b.film);
-    if (!film) return null;
     const o = ouvert === b.ref;
     return (
       <div key={b.ref} className="stack" style={{ gap: 16 }}>
         <article className={`mine${passe ? " past" : ""}`}>
-          <img src={film.affiche} alt="" />
+          <img src={b.affiche} alt="" />
           <div className="stack" style={{ gap: 4 }}>
-            <h3 className="d-sm">{film.titre}</h3>
+            <h3 className="d-sm">{b.titre}</h3>
             <p className="b-sm">
-              {libelleJour(b.jour)} à {b.heure} · {film.salle} · places {b.sieges.join(", ")}
+              {libelleJour(b.jour)} à {b.heure} · {b.salle} · places {b.sieges.join(", ")}
             </p>
             <p className="b-sm">
               <span className="ref">{b.ref}</span> · {fcfa(b.total)}
-              {b.statut === "a-regler" ? " · à régler au guichet" : " · payé"}
+              {b.statut === "annule" ? " · annulée" : b.statut === "a-regler" ? " · à régler au guichet" : " · payé"}
             </p>
           </div>
           <div className="acts">

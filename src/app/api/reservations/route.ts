@@ -1,26 +1,18 @@
-import {
-  detailPrix,
-  nouvelleReference,
-  verifierCommande,
-  type Billet,
-  type Commande,
-} from "@/lib/reservation";
+import type { Commande } from "@/lib/reservation";
+import { reserver } from "@/lib/serveur/reservations";
 
-// Vérifie une commande et recalcule son prix côté serveur, sans faire confiance au navigateur.
-// Il n'y a pas encore de base de données ni de vrai paiement : la réservation est confirmée
-// et renvoyée au navigateur, qui la garde dans « Mes billets ».
+// Enregistre une réservation. Le prix est recalculé et les sièges vérifiés côté serveur,
+// sans faire confiance au navigateur.
 export async function POST(request: Request) {
   let corps: unknown;
   try {
     corps = await request.json();
   } catch {
-    return Response.json({ erreurs: { film: "Requête illisible." } }, { status: 400 });
+    return Response.json({ erreurs: { serveur: "Requête illisible." } }, { status: 400 });
   }
-  const c = corps as Partial<Commande>;
+  const c = (corps ?? {}) as Partial<Commande>;
   const commande: Commande = {
-    film: String(c.film ?? ""),
-    jour: String(c.jour ?? ""),
-    heure: String(c.heure ?? ""),
+    seance: Math.floor(Number(c.seance)) || 0,
     sieges: Array.isArray(c.sieges) ? c.sieges.map(String).slice(0, 20) : [],
     billets: nettoyer(c.billets),
     snacks: nettoyer(c.snacks),
@@ -30,21 +22,14 @@ export async function POST(request: Request) {
     paiement: (c.paiement ?? "guichet") as Commande["paiement"],
   };
 
-  const erreurs = verifierCommande(commande);
-  if (Object.keys(erreurs).length) {
-    return Response.json({ erreurs }, { status: 422 });
+  try {
+    const r = await reserver(commande);
+    if (!r.ok) return Response.json({ erreurs: r.erreurs }, { status: r.statut });
+    return Response.json({ billet: r.billet }, { status: 201 });
+  } catch (e) {
+    console.error("Réservation impossible", e);
+    return Response.json({ erreurs: { serveur: "Le service de réservation ne répond pas. Réessayez dans un instant." } }, { status: 500 });
   }
-
-  const billet: Billet = {
-    ...commande,
-    sieges: [...commande.sieges].sort(),
-    ref: nouvelleReference(),
-    total: detailPrix(commande).total,
-    creeLe: new Date().toISOString(),
-    // Paiement mobile simulé : à brancher sur Orange Money / MTN MoMo.
-    statut: commande.paiement === "guichet" ? "a-regler" : "paye",
-  };
-  return Response.json({ billet }, { status: 201 });
 }
 
 function nettoyer(v: unknown): Record<string, number> {
@@ -52,7 +37,7 @@ function nettoyer(v: unknown): Record<string, number> {
   if (v && typeof v === "object") {
     for (const [k, n] of Object.entries(v)) {
       const x = Math.floor(Number(n));
-      if (Number.isFinite(x) && x > 0 && x <= 20) out[k] = x;
+      if (/^[a-z-]{1,30}$/.test(k) && Number.isFinite(x) && x > 0 && x <= 20) out[k] = x;
     }
   }
   return out;

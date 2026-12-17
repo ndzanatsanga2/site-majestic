@@ -2,27 +2,31 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FILMS } from "@/data/films";
+import type { Film } from "@/lib/reservation";
 import { Lecture, Pause } from "../Icones";
 import { useMouvementReduit } from "../useMouvementReduit";
 
 const EXTRAS = [
-  { t: "Pop-corn chaud", img: "/img/popcorn.webp" },
-  { t: "Places numérotées", img: "/img/siege.webp" },
-  { t: "Billet sur téléphone", img: "/img/billet.webp" },
+  { t: "Pop-corn Majestic", img: "/img/popcorn.webp" },
+  { t: "300 places", img: "/img/siege.webp" },
+  { t: "Étudiants UY1 : 1 500 FCFA", img: "/img/billet.webp" },
 ];
 
-export default function Ticker() {
+export default function Ticker({ films }: { films: Film[] }) {
   const router = useRouter();
   const reduit = useMouvementReduit();
   const [stop, setStop] = useState(false);
   const arrete = stop || reduit;
 
   const items: { t: string; img: string; raw?: boolean; href: string }[] = [];
-  FILMS.forEach((f, i) => {
-    items.push({ t: f.titre, img: f.affiche, href: `/films/${f.id}` });
-    if (i % 2) items.push({ ...EXTRAS[(i - 1) / 2], raw: true, href: "/reservation" });
-  });
+  // Les films alternent avec les petits plus de la salle, sur au moins deux tours.
+  const n = Math.max(films.length, EXTRAS.length);
+  for (let k = 0; k < n * 2; k++) {
+    const f = films[k % Math.max(1, films.length)];
+    if (f) items.push({ t: f.titre, img: f.affiche, href: `/films/${f.id}` });
+    const e = EXTRAS[k % EXTRAS.length];
+    items.push({ ...e, raw: true, href: "/reservation" });
+  }
 
   const liste = (cache: boolean) => (
     <ul aria-hidden={cache || undefined}>

@@ -15,10 +15,12 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["40
 const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
-  title: { default: "Majestics — Cinéma à Yaoundé", template: "%s — Majestics" },
+  title: {
+    default: "Majestic Cinéma Yaoundé I University — Séances et réservation",
+    template: "%s — Majestic Cinéma Yaoundé I",
+  },
   description:
-    "Films à l'affiche, séances, tarifs et réservation de billets au cinéma Majestics de Yaoundé. Choisissez votre place sur le plan de la salle.",
-  icons: { icon: "/img/logo.webp" },
+    "Films à l’affiche, séances de la semaine, tarifs et réservation au Majestic Cinéma Yaoundé I University, la salle de 300 places du campus de Ngoa-Ekélé.",
 };
 
 export const viewport: Viewport = {

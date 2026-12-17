@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FILMS } from "@/data/films";
+import { duree, type Film } from "@/lib/reservation";
 import { Fleche, Lecture, Pause, Precedent, Suivant } from "../Icones";
 import { useMouvementReduit } from "../useMouvementReduit";
 
 const DUREE = 6000;
 
-export default function Projecteur() {
+export default function Projecteur({ films: FILMS }: { films: Film[] }) {
   const reduit = useMouvementReduit();
   const [i, setI] = useState(0);
   const [stop, setStop] = useState(false);
@@ -31,9 +31,10 @@ export default function Projecteur() {
       }
     }, 200);
     return () => clearInterval(t);
-  }, [arrete, survol]);
+  }, [arrete, survol, FILMS.length]);
 
-  const f = FILMS[i];
+  const f = FILMS[i % Math.max(1, FILMS.length)];
+  if (!f) return null;
   return (
     <div
       className="panel"
@@ -48,7 +49,7 @@ export default function Projecteur() {
         </div>
         <div className="spot-txt">
           <span className="cap">
-            {f.genre}, {f.duree}
+            {f.genres.join(", ")}, {duree(f.minutes)}
           </span>
           <h2 className="d-xl" style={{ color: "var(--on-dark)" }}>
             {f.titre}

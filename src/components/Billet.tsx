@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import QRCode from "qrcode";
-import { trouverFilm } from "@/data/films";
 import { CINEMA } from "@/data/cinema";
 import { fcfa } from "@/data/tarifs";
 import { libelleJourLong, type Billet as TBillet } from "@/lib/reservation";
@@ -10,29 +9,26 @@ import { Grain } from "./Icones";
 import { useMouvementReduit } from "./useMouvementReduit";
 
 /** Fichier .ics pour ajouter la séance à l'agenda du téléphone. */
-function fichierAgenda(b: TBillet, titre: string, minutes: number) {
-  const [a, m, j] = b.jour.split("-");
-  const [h, mi] = b.heure.split(":");
-  // Yaoundé est en UTC+1 toute l'année.
-  const debut = new Date(Date.UTC(+a, +m - 1, +j, +h - 1, +mi));
-  const fin = new Date(debut.getTime() + (minutes + 20) * 60000);
+function fichierAgenda(b: TBillet) {
+  const debut = new Date(b.debut);
+  const fin = new Date(debut.getTime() + (b.minutes + 20) * 60000);
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Majestics//Billetterie//FR",
+    "PRODID:-//Majestic Cinema Yaounde I//Billetterie//FR",
     "BEGIN:VEVENT",
-    `UID:${b.ref}@majestics.cm`,
+    `UID:${b.ref}@majesticcinema.cm`,
     `DTSTAMP:${f(new Date())}`,
     `DTSTART:${f(debut)}`,
     `DTEND:${f(fin)}`,
-    `SUMMARY:${titre} au Majestics`,
+    `SUMMARY:${b.titre} au Majestic Yaoundé I`,
     `LOCATION:${CINEMA.adresse}`,
-    `DESCRIPTION:Billet ${b.ref} - Places ${b.sieges.join(" ")}`,
+    `DESCRIPTION:Réservation ${b.ref} - Places ${b.sieges.join(" ")}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT1H",
     "ACTION:DISPLAY",
-    `DESCRIPTION:${titre} dans une heure`,
+    `DESCRIPTION:${b.titre} dans une heure`,
     "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -40,7 +36,7 @@ function fichierAgenda(b: TBillet, titre: string, minutes: number) {
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   const lien = document.createElement("a");
   lien.href = url;
-  lien.download = `majestics-${b.ref}.ics`;
+  lien.download = `majestic-${b.ref}.ics`;
   lien.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -64,12 +60,11 @@ function pluie(reduit: boolean): { id: number; st: CSSProperties }[] {
 }
 
 export default function Billet({ billet, festif = false }: { billet: TBillet; festif?: boolean }) {
-  const film = trouverFilm(billet.film);
   const reduit = useMouvementReduit();
   const [qr, setQr] = useState<string>("");
   const [dechire, setDechire] = useState(false);
   useEffect(() => {
-    QRCode.toDataURL(`MAJESTICS|${billet.ref}|${billet.film}|${billet.jour}|${billet.heure}|${billet.sieges.join(",")}`, {
+    QRCode.toDataURL(`MAJESTIC|${billet.ref}|${billet.seance}|${billet.sieges.join(",")}`, {
       margin: 0,
       width: 240,
       color: { dark: "#141413", light: "#faf9f5" },
@@ -79,7 +74,6 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
   // Pluie de pop-corn à l'arrivée du billet (sauf si les animations sont réduites).
   const [grains, setGrains] = useState(() => (festif ? pluie(reduitMaintenant()) : []));
 
-  if (!film) return null;
   const regler = billet.statut === "a-regler";
 
   return (
@@ -90,9 +84,9 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
         ))}
         <div className="billet">
           <div className="bl">
-            <img src={film.affiche} alt={`Affiche du film ${film.titre}`} />
+            <img src={billet.affiche} alt={`Affiche du film ${billet.titre}`} />
             <div className="bl-t">
-              <h2 className="d-md">{film.titre}</h2>
+              <h2 className="d-md">{billet.titre}</h2>
               <dl>
                 <div>
                   <dt>Jour</dt>
@@ -101,7 +95,7 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
                 <div>
                   <dt>Heure</dt>
                   <dd>
-                    {billet.heure} · {film.salle}
+                    {billet.heure} · {billet.salle}
                   </dd>
                 </div>
                 <div>
@@ -109,7 +103,7 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
                   <dd>{billet.sieges.join(", ")}</dd>
                 </div>
                 <div>
-                  <dt>{regler ? "À régler au guichet" : "Total payé"}</dt>
+                  <dt>{billet.statut === "annule" ? "Réservation annulée" : regler ? "À régler au guichet" : "Total payé"}</dt>
                   <dd>{fcfa(billet.total)}</dd>
                 </div>
                 <div>
@@ -145,11 +139,11 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
         <button type="button" className="btn btn-s" onClick={() => window.print()}>
           Imprimer ou enregistrer en PDF
         </button>
-        <button type="button" className="btn btn-s" onClick={() => fichierAgenda(billet, film.titre, film.minutes)}>
+        <button type="button" className="btn btn-s" onClick={() => fichierAgenda(billet)}>
           Ajouter à mon agenda
         </button>
         {qr && (
-          <a className="btn btn-s" href={qr} download={`majestics-${billet.ref}.png`}>
+          <a className="btn btn-s" href={qr} download={`majestic-${billet.ref}.png`}>
             Télécharger le QR code
           </a>
         )}
