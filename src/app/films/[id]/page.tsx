@@ -44,9 +44,12 @@ export default async function FicheFilm({ params }: PageProps<"/films/[id]">) {
                 <span key={g}>{g}</span>
               ))}
               <span>{duree(film.minutes)}</span>
-              <span>{seances[0]?.version ?? "VF"}</span>
+              {[...new Set(seances.map((s) => s.version))].map((v) => (
+                <span key={v}>{v}</span>
+              ))}
+              {seances.some((s) => s.relief) && <span>3D</span>}
               {film.classement && <span>{film.classement}</span>}
-              {film.afrikfilm && <span>AFRIKFILM</span>}
+              {film.afrikfilm && seances.some((s) => s.cinema === "yaounde-1") && <span>AFRIKFILM à Yaoundé</span>}
             </div>
             {(film.realisation || film.distribution.length > 0) && (
               <dl className="credits b-sm">

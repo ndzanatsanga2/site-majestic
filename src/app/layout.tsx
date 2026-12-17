@@ -16,11 +16,11 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], 
 
 export const metadata: Metadata = {
   title: {
-    default: "Majestic Cinéma Yaoundé I University — Séances et réservation",
-    template: "%s — Majestic Cinéma Yaoundé I",
+    default: "Majestic Cinéma Cameroun — Séances et réservation à Yaoundé et Douala",
+    template: "%s — Majestic Cinéma Cameroun",
   },
   description:
-    "Films à l’affiche, séances de la semaine, tarifs et réservation au Majestic Cinéma Yaoundé I University, la salle de 300 places du campus de Ngoa-Ekélé.",
+    "Films à l’affiche, séances de la semaine, tarifs et réservation dans les cinémas Majestic du Cameroun : Yaoundé I University (campus de Ngoa-Ekélé) et Bessengue (Douala).",
 };
 
 export const viewport: Viewport = {

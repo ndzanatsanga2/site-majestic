@@ -1,8 +1,6 @@
 import "server-only";
 import {
   detailPrix,
-  heureLocale,
-  jourLocal,
   nouvelleReference,
   trierSieges,
   verifierCommande,
@@ -10,14 +8,18 @@ import {
   type Commande,
   type Erreurs,
 } from "@/lib/reservation";
+import { salle as trouverSalle } from "@/data/cinema";
 import { db, estErreurUnicite } from "./db";
+import { versSeance } from "./catalogue";
 
 type LigneSeance = {
   id: number;
+  cinema: string;
   film_id: string;
   debut: Date;
   salle: string;
   version: string;
+  relief: boolean;
   titre: string;
   affiche: string;
   minutes: number;
@@ -46,23 +48,17 @@ export async function reserver(c: Commande): Promise<Resultat> {
   }
 
   const [s] = await sql<LigneSeance[]>`
-    select s.id, s.film_id, s.debut, s.salle, s.version, f.titre, f.affiche, f.minutes, f.afrikfilm
+    select s.id, s.cinema, s.film_id, s.debut, s.salle, s.version, s.relief, f.titre, f.affiche, f.minutes, f.afrikfilm
     from seances s join films f on f.id = s.film_id
     where s.id = ${c.seance} and not s.annulee`;
-  const seance = s && {
-    id: s.id,
-    film: s.film_id,
-    debut: s.debut.toISOString(),
-    jour: jourLocal(s.debut),
-    heure: heureLocale(s.debut),
-    salle: s.salle,
-    version: s.version,
-  };
+  const seance = s && versSeance(s);
   const pris = new Set(seance ? await siegesPris(seance.id) : []);
   const erreurs = verifierCommande(c, seance, pris);
   if (Object.keys(erreurs).length || !s || !seance) return { ok: false, statut: 422, erreurs };
 
-  const total = detailPrix(c, { afrikfilm: s.afrikfilm }).total;
+  // Pas de confiserie en ligne là où la carte n'est pas publiée.
+  const snacks = trouverSalle(seance.cinema).confiserie ? c.snacks : {};
+  const total = detailPrix({ billets: c.billets, snacks }, { afrikfilm: s.afrikfilm, cinema: seance.cinema, relief: seance.relief }).total;
   const sieges = trierSieges(c.sieges);
   const ref = nouvelleReference();
   const statut = c.paiement === "guichet" ? "a-regler" : "paye";
@@ -72,7 +68,7 @@ export async function reserver(c: Commande): Promise<Resultat> {
       const [r] = await tx<{ cree_le: Date }[]>`
         insert into reservations (ref, seance_id, nom, email, telephone, paiement, statut, billets, snacks, total)
         values (${ref}, ${seance.id}, ${c.nom.trim()}, ${c.email.trim()}, ${c.telephone.trim()}, ${c.paiement}, ${statut},
-                ${tx.json(c.billets)}, ${tx.json(c.snacks)}, ${total})
+                ${tx.json(c.billets)}, ${tx.json(snacks)}, ${total})
         returning cree_le`;
       await tx`insert into sieges_reserves ${tx(sieges.map((siege) => ({ seance_id: seance.id, siege, ref })))}`;
       return r.cree_le;
@@ -81,9 +77,13 @@ export async function reserver(c: Commande): Promise<Resultat> {
       ok: true,
       billet: {
         ...c,
+        snacks,
         sieges,
         ref,
         seance: seance.id,
+        cinema: seance.cinema,
+        version: seance.version,
+        relief: seance.relief,
         film: s.film_id,
         titre: s.titre,
         affiche: s.affiche,

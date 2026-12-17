@@ -4,7 +4,7 @@ import { getProgramme } from "@/lib/serveur/catalogue";
 
 export const metadata: Metadata = {
   title: "Films à l'affiche",
-  description: "Les films à l'affiche cette semaine au Majestic Cinéma Yaoundé I University, avec toutes les séances.",
+  description: "Les films à l'affiche cette semaine dans les cinémas Majestic de Yaoundé et Douala, avec toutes les séances.",
 };
 
 export default async function FilmsPage() {

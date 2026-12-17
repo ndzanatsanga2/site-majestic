@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import programme from "@/data/programme.json";
+import { salle as trouverSalle } from "@/data/cinema";
 import { heureLocale, jourLocal, versIso, type Film, type Seance } from "@/lib/reservation";
 import { baseConfiguree, db } from "./db";
 
@@ -21,15 +22,35 @@ type LigneFilm = {
   afrikfilm: boolean;
 };
 
-function seance(id: number, film: string, debut: Date, salle: string, version: string): Seance {
-  return { id, film, debut: debut.toISOString(), jour: jourLocal(debut), heure: heureLocale(debut), salle, version };
+type LigneSeance = { id: number; cinema: string; film_id: string; debut: Date; salle: string; version: string; relief: boolean };
+
+export function versSeance(l: LigneSeance): Seance {
+  return {
+    id: l.id,
+    cinema: trouverSalle(l.cinema).id,
+    film: l.film_id,
+    debut: l.debut.toISOString(),
+    jour: jourLocal(l.debut),
+    heure: heureLocale(l.debut),
+    salle: l.salle,
+    version: l.version,
+    relief: l.relief,
+  };
 }
 
 function depuisFichier(): Programme {
   const films: Film[] = programme.films.map((f) => ({ ...f, classement: f.classement ?? null }));
   const seances = programme.seances.map((s, i) => {
     const [jour, heure] = s.debut.split("T");
-    return seance(i + 1, s.film, new Date(versIso(jour, heure)), "Salle principale", "VF");
+    return versSeance({
+      id: i + 1,
+      cinema: s.cinema,
+      film_id: s.film,
+      debut: new Date(versIso(jour, heure)),
+      salle: "Salle principale",
+      version: s.version ?? "VF",
+      relief: "relief" in s && s.relief === true,
+    });
   });
   return { films, seances, source: "fichier" };
 }
@@ -45,8 +66,8 @@ export async function getProgramme(): Promise<Programme> {
   if (!baseConfiguree()) return depuisFichier();
   try {
     const sql = (await db())!;
-    const seances = await sql<{ id: number; film_id: string; debut: Date; salle: string; version: string }[]>`
-      select id, film_id, debut, salle, version from seances
+    const seances = await sql<LigneSeance[]>`
+      select id, cinema, film_id, debut, salle, version, relief from seances
       where not annulee and debut > now() - interval '1 day'
       order by debut`;
     const ids = [...new Set(seances.map((s) => s.film_id))];
@@ -71,7 +92,7 @@ export async function getProgramme(): Promise<Programme> {
         origine: f.origine,
         afrikfilm: f.afrikfilm,
       })),
-      seances: seances.map((s) => seance(s.id, s.film_id, s.debut, s.salle, s.version)),
+      seances: seances.map(versSeance),
       source: "base",
     };
   } catch (e) {

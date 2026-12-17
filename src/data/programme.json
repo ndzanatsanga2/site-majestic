@@ -1,15 +1,24 @@
 {
-  "source": "Affiche officielle « Programme du 18 > 24 décembre », Majestic Yaoundé I University (publiée sur IciCiné, relevée le 17 décembre 2026).",
+  "source": "Affiches officielles « Programme du 18 > 24 décembre » de Majestic Yaoundé I University et Majestic Bessengue (Douala), publiées sur IciCiné, relevées le 17 décembre 2026.",
   "films": [
     {
       "id": "avengers-doomsday",
       "titre": "Avengers : Doomsday",
       "titreOriginal": "Avengers: Doomsday",
-      "genres": ["Action", "Aventure", "Science-fiction"],
+      "genres": [
+        "Action",
+        "Aventure",
+        "Science-fiction"
+      ],
       "minutes": 165,
       "classement": null,
       "realisation": "Anthony et Joe Russo",
-      "distribution": ["Robert Downey Jr", "Chris Evans", "Pedro Pascal", "Vanessa Kirby"],
+      "distribution": [
+        "Robert Downey Jr",
+        "Chris Evans",
+        "Pedro Pascal",
+        "Vanessa Kirby"
+      ],
       "synopsis": "Dans ce nouveau chapitre de la saga Avengers, les héros emblématiques venus de différents univers sont réunis face à une menace existentielle sans précédent.",
       "affiche": "/img/affiche-avengers-doomsday.webp",
       "origine": "États-Unis",
@@ -20,11 +29,21 @@
       "id": "dune-troisieme-partie",
       "titre": "Dune : Troisième partie",
       "titreOriginal": "Dune: Part Three",
-      "genres": ["Science-fiction", "Action", "Aventure"],
+      "genres": [
+        "Science-fiction",
+        "Action",
+        "Aventure"
+      ],
       "minutes": 151,
       "classement": null,
       "realisation": "Denis Villeneuve",
-      "distribution": ["Timothée Chalamet", "Zendaya", "Jason Momoa", "Florence Pugh", "Robert Pattinson"],
+      "distribution": [
+        "Timothée Chalamet",
+        "Zendaya",
+        "Jason Momoa",
+        "Florence Pugh",
+        "Robert Pattinson"
+      ],
       "synopsis": "Près de vingt ans après s'être emparé du trône, Paul Atréides gouverne l'Imperium d'une main de fer. Tandis que d'anciens alliés refont surface et que de nouvelles menaces se dessinent, la trahison gagne son entourage. Dernier chapitre de la saga, librement inspiré du Messie de Dune de Frank Herbert.",
       "affiche": "/img/affiche-dune-troisieme-partie.webp",
       "origine": "États-Unis",
@@ -35,47 +54,338 @@
       "id": "baba-segi",
       "titre": "The Secret Lives of Baba Segi's Wives",
       "titreOriginal": "The Secret Lives of Baba Segi's Wives",
-      "genres": ["Drame", "Comédie"],
+      "genres": [
+        "Drame",
+        "Comédie"
+      ],
       "minutes": 119,
       "classement": null,
       "realisation": "Daniel Oriahi",
-      "distribution": ["Odunlade Adekola", "Iyabo Ojo", "Mercy Aigbe", "Bimbo Ademoye", "Omowunmi Dada"],
+      "distribution": [
+        "Odunlade Adekola",
+        "Iyabo Ojo",
+        "Mercy Aigbe",
+        "Bimbo Ademoye",
+        "Omowunmi Dada"
+      ],
       "synopsis": "À Ibadan, Baba Segi, un homme riche mais peu instruit, règne sur un foyer polygame fondé sur la tradition, l'autorité et les apparences. Quand il épouse Bolanle, une jeune diplômée de l'université, l'équilibre de la maisonnée vacille et de vieux secrets menacent d'éclater au grand jour. D'après le roman de Lola Shoneyin.",
       "affiche": "/img/affiche-baba-segi.webp",
       "origine": "Nigeria",
       "afrikfilm": true,
       "sortie": "2026-12-04"
+    },
+    {
+      "id": "leo-chant-des-oceans",
+      "titre": "Léo, le chant des océans",
+      "titreOriginal": "Der letzte Walsänger",
+      "genres": [
+        "Animation",
+        "Famille",
+        "Aventure"
+      ],
+      "minutes": 91,
+      "classement": "Tout public",
+      "realisation": "Reza Memari, Pavel Hrubos et Steven Majaury",
+      "distribution": [],
+      "synopsis": "Léo, un jeune baleineau à bosse, rêve de trouver sa voix pour marcher dans les pas de son père, dont le chant magique protégeait autrefois les profondeurs de l'océan. Quand le redoutable Léviathan se réveille, Léo est le seul à pouvoir l'arrêter. Avec ses amis Willy et Darya, il part à la recherche du chant qui peut sauver les océans.",
+      "affiche": "/img/affiche-leo.webp",
+      "origine": "Allemagne, République tchèque, Canada",
+      "afrikfilm": false,
+      "sortie": null
     }
   ],
   "seances": [
-    { "film": "avengers-doomsday", "debut": "2026-12-18T00:05" },
-    { "film": "avengers-doomsday", "debut": "2026-12-18T17:55" },
-    { "film": "dune-troisieme-partie", "debut": "2026-12-18T21:20" },
-
-    { "film": "avengers-doomsday", "debut": "2026-12-19T10:00" },
-    { "film": "avengers-doomsday", "debut": "2026-12-19T14:30" },
-    { "film": "avengers-doomsday", "debut": "2026-12-19T17:55" },
-    { "film": "dune-troisieme-partie", "debut": "2026-12-19T21:20" },
-
-    { "film": "avengers-doomsday", "debut": "2026-12-20T10:00" },
-    { "film": "avengers-doomsday", "debut": "2026-12-20T15:15" },
-    { "film": "baba-segi", "debut": "2026-12-20T18:40" },
-    { "film": "avengers-doomsday", "debut": "2026-12-20T21:25" },
-
-    { "film": "avengers-doomsday", "debut": "2026-12-21T14:30" },
-    { "film": "avengers-doomsday", "debut": "2026-12-21T17:55" },
-    { "film": "dune-troisieme-partie", "debut": "2026-12-21T21:20" },
-
-    { "film": "avengers-doomsday", "debut": "2026-12-22T14:30" },
-    { "film": "avengers-doomsday", "debut": "2026-12-22T17:55" },
-    { "film": "dune-troisieme-partie", "debut": "2026-12-22T21:20" },
-
-    { "film": "avengers-doomsday", "debut": "2026-12-23T10:00" },
-    { "film": "avengers-doomsday", "debut": "2026-12-23T14:30" },
-    { "film": "avengers-doomsday", "debut": "2026-12-23T17:55" },
-    { "film": "dune-troisieme-partie", "debut": "2026-12-23T21:20" },
-
-    { "film": "dune-troisieme-partie", "debut": "2026-12-24T18:00" },
-    { "film": "avengers-doomsday", "debut": "2026-12-24T21:15" }
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-18T00:05",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-18T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-18T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-19T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-19T14:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-19T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-19T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-20T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-20T15:15",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "baba-segi",
+      "debut": "2026-12-20T18:40",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-20T21:25",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-21T14:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-21T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-21T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-22T14:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-22T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-22T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-23T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-23T14:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-23T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-23T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-24T18:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "yaounde-1",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-24T21:15",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-18T15:45",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-18T17:55",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-18T21:20",
+      "version": "VOSTFR"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-19T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-19T14:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-19T17:55",
+      "version": "VOSTFR",
+      "relief": true
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-19T21:20",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-20T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-20T13:00",
+      "version": "VF",
+      "relief": true
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-20T16:25",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "baba-segi",
+      "debut": "2026-12-20T18:35",
+      "version": "VOSTFR"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-20T21:20",
+      "version": "VF",
+      "relief": true
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-21T15:15",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-21T17:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-21T21:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-22T15:15",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-22T17:30",
+      "version": "VF",
+      "relief": true
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-22T21:00",
+      "version": "VOSTFR"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-23T10:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-23T13:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "leo-chant-des-oceans",
+      "debut": "2026-12-23T15:15",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-23T17:30",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-23T21:00",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "dune-troisieme-partie",
+      "debut": "2026-12-24T17:50",
+      "version": "VF"
+    },
+    {
+      "cinema": "bessengue",
+      "film": "avengers-doomsday",
+      "debut": "2026-12-24T21:00",
+      "version": "VOSTFR"
+    }
   ]
 }

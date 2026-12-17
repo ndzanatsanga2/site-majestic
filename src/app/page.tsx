@@ -6,7 +6,7 @@ import Projecteur from "@/components/accueil/Projecteur";
 import PopCorn from "@/components/accueil/PopCorn";
 import Faq from "@/components/Faq";
 import { Fleche } from "@/components/Icones";
-import { CINEMA } from "@/data/cinema";
+import { CINEMA, SALLES } from "@/data/cinema";
 import { fcfa, TARIFS } from "@/data/tarifs";
 import { getProgramme } from "@/lib/serveur/catalogue";
 
@@ -26,11 +26,11 @@ export default async function Accueil() {
           <div className="hero-copy">
             <p className="cap">{CINEMA.nomComplet}</p>
             <h1 className="d-xl">
-              Le cinéma <em>du campus</em>
+              Le cinéma, <em>à Yaoundé et Douala</em>
             </h1>
             <p className="lead">
-              Les dernières sorties en version française, au cœur de l’Université de Yaoundé I à Ngoa-Ekélé. Choisissez votre séance
-              et votre place, réglez au guichet.
+              Les dernières sorties en VF et en VOSTFR, sur le campus de l’Université de Yaoundé I et à Bessengue. Choisissez votre
+              cinéma, votre séance et votre place, réglez au guichet.
             </p>
             <Link className="btn btn-p" href="/reservation">
               Réserver ma place
@@ -76,16 +76,22 @@ export default async function Accueil() {
         <div className="wrap split salle-zone">
           <div className="stack" style={{ gap: 24, alignItems: "flex-start" }}>
             <h2 className="d-lg">
-              Une salle <em>de {CINEMA.places} places</em>
+              Deux salles <em>de {SALLES[0].places} places</em>
             </h2>
-            <p className="lead">
-              L’ancienne salle CanalOlympia du campus, rouverte en 2026 par le réseau Majestic, pionnier du cinéma en Côte d’Ivoire
-              depuis 2015. Les films sortent ici en même temps qu’en Europe, et les productions africaines ont leur tarif :
-              AFRIKFILM.
-            </p>
-            <ul className="facts" aria-label="La salle en bref">
+            <ul className="salles-liste">
+              {SALLES.map((sl) => (
+                <li key={sl.id}>
+                  <h3 className="t-md">
+                    {sl.ville} · {sl.nom}
+                  </h3>
+                  <p className="b-sm">{sl.presentation}</p>
+                </li>
+              ))}
+            </ul>
+            <ul className="facts" aria-label="Les salles en bref">
               <li>Standard {fcfa(TARIFS[0].prix)}</li>
-              <li>Étudiants UY1 {fcfa(TARIFS[2].prix)}</li>
+              <li>Étudiants {fcfa(TARIFS[2].prix)}</li>
+              <li>VF, VOSTFR et 3D</li>
               <li>Location pour vos événements</li>
             </ul>
             <Link className="btn btn-s" href="/contact">
@@ -107,7 +113,7 @@ export default async function Accueil() {
             </h2>
             <p className="lead">
               Appuyez sur le seau. Ça ne sert à rien, mais ça met dans l’ambiance. Le vrai, à partir de 1 000 FCFA, s’ajoute pendant la
-              réservation et vous attend au comptoir.
+              réservation à Yaoundé et vous attend au comptoir.
             </p>
           </div>
           <div className="stack" style={{ gap: 16, alignItems: "center" }}>

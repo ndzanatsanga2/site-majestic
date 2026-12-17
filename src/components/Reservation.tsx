@@ -1,11 +1,11 @@
 "use client";
 
-import { Fragment, use, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Fragment, use, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CINEMA } from "@/data/cinema";
-import { MAX_PLACES, SNACKS, TARIFS, fcfa, prixPlace, type SnackId, type TarifId } from "@/data/tarifs";
+import { CINEMA, SALLES, salle as trouverSalle, type SalleId } from "@/data/cinema";
+import { LUNETTES_3D, MAX_PLACES, SNACKS, afrikfilmApplique, fcfa, prixPlace, tarifsDe, type SnackId, type TarifId } from "@/data/tarifs";
 import {
   BLOCS,
   PAIEMENTS_OUVERTS,
@@ -15,6 +15,7 @@ import {
   duree,
   emailValide,
   libelleJour,
+  libelleVersion,
   meilleuresPlaces,
   parJour,
   seancePassee,
@@ -45,8 +46,6 @@ const PAIEMENTS: { id: Paiement; t: string; d: string }[] = [
   { id: "mtn", t: "MTN Mobile Money", d: "Bientôt disponible en ligne." },
 ];
 
-const REDUITS = TARIFS.filter((t) => t.id !== "standard");
-
 function Compteur({ n, min = 0, max, onChange, libelle }: { n: number; min?: number; max: number; onChange: (n: number) => void; libelle: string }) {
   return (
     <div className="qty">
@@ -68,13 +67,21 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
   use(browser("Les séances disponibles dépendent de l'heure actuelle."));
   const params = useSearchParams();
   const aVenir = useMemo(() => seances.filter((s) => !seancePassee(s)), [seances]);
-  const filmsAVenir = useMemo(() => films.filter((f) => aVenir.some((s) => s.film === f.id)), [films, aVenir]);
+  const sallesOuvertes = SALLES.filter((sl) => aVenir.some((s) => s.cinema === sl.id));
 
   const seanceParam = aVenir.find((s) => s.id === Number(params.get("seance")));
-  const filmInitial =
-    films.find((f) => f.id === (seanceParam?.film ?? params.get("film")) && aVenir.some((s) => s.film === f.id)) ?? filmsAVenir[0];
+  const filmParam = params.get("film");
+  const salleInitiale =
+    seanceParam?.cinema ??
+    sallesOuvertes.find((sl) => sl.id === params.get("salle"))?.id ??
+    sallesOuvertes.find((sl) => aVenir.some((s) => s.cinema === sl.id && s.film === filmParam))?.id ??
+    sallesOuvertes[0]?.id ??
+    SALLES[0].id;
+  const filmsDe = (id: SalleId) => films.filter((f) => aVenir.some((s) => s.cinema === id && s.film === f.id));
+  const filmInitial = filmsDe(salleInitiale).find((f) => f.id === (seanceParam?.film ?? filmParam)) ?? filmsDe(salleInitiale)[0];
 
   const [etape, setEtape] = useState(1);
+  const [salleId, setSalleId] = useState<SalleId>(salleInitiale);
   const [filmId, setFilmId] = useState(filmInitial?.id ?? "");
   const [seanceId, setSeanceId] = useState<number | null>(seanceParam?.id ?? null);
   const [sieges, setSieges] = useState<string[]>([]);
@@ -90,9 +97,17 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
   const [rechargement, setRechargement] = useState(0);
   const haut = useRef<HTMLOListElement>(null);
 
+  const salle = trouverSalle(salleId);
+  const filmsAVenir = filmsDe(salleId);
   const film = films.find((f) => f.id === filmId);
   const seance = aVenir.find((s) => s.id === seanceId);
-  const seancesFilm = useMemo(() => parJour(aVenir.filter((s) => s.film === filmId)), [aVenir, filmId]);
+  const seancesFilm = useMemo(
+    () => parJour(aVenir.filter((s) => s.cinema === salleId && s.film === filmId)),
+    [aVenir, salleId, filmId],
+  );
+  const tarifs = tarifsDe(salle);
+  const reduitsDispo = tarifs.filter((t) => t.id !== "standard");
+  const afrik = !!film && afrikfilmApplique(film, salleId);
 
   useEffect(() => {
     haut.current?.scrollIntoView({ block: "start" });
@@ -120,9 +135,9 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
   const pris = planPret?.pris ?? new Set<string>();
 
   // Billets : les tarifs réduits choisis, le reste au tarif standard.
-  const nbReduits = REDUITS.reduce((a, t) => a + (reduits[t.id] ?? 0), 0);
+  const nbReduits = reduitsDispo.reduce((a, t) => a + (reduits[t.id] ?? 0), 0);
   const billets: Partial<Record<TarifId, number>> = { ...reduits, standard: Math.max(0, sieges.length - nbReduits) };
-  const prix = detailPrix({ billets, snacks }, { afrikfilm: !!film?.afrikfilm });
+  const prix = detailPrix({ billets, snacks }, { afrikfilm: !!film?.afrikfilm, cinema: salleId, relief: !!seance?.relief });
 
   if (!film) {
     return (
@@ -135,6 +150,16 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
       </div>
     );
   }
+
+  const choisirSalle = (id: SalleId) => {
+    setSalleId(id);
+    const dispo = filmsDe(id);
+    setFilmId(dispo.some((f) => f.id === filmId) ? filmId : (dispo[0]?.id ?? ""));
+    setSeanceId(null);
+    setSieges([]);
+    setReduits({});
+    setSnacks({});
+  };
 
   const choisirFilm = (id: string) => {
     setFilmId(id);
@@ -156,7 +181,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
     let trop = nbReduits - n.length;
     if (trop > 0) {
       const c = { ...reduits };
-      for (const t of [...REDUITS].reverse()) {
+      for (const t of [...reduitsDispo].reverse()) {
         const k = Math.min(trop, c[t.id] ?? 0);
         c[t.id] = (c[t.id] ?? 0) - k;
         trop -= k;
@@ -262,6 +287,28 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                 <h1 className="d-lg">
                   Quel film, <em>quelle séance ?</em>
                 </h1>
+                {sallesOuvertes.length > 1 && (
+                  <div className="stack" style={{ gap: 12 }}>
+                    <h2 className="t-sm">Le cinéma</h2>
+                    <div
+                      className="tabs tabs-salle"
+                      style={{ "--n": sallesOuvertes.length } as CSSProperties}
+                      role="group"
+                      aria-label="Choisir le cinéma"
+                    >
+                      <span
+                        className="tabs-ind"
+                        style={{ transform: `translateX(${Math.max(0, sallesOuvertes.findIndex((sl) => sl.id === salleId)) * 100}%)` }}
+                      />
+                      {sallesOuvertes.map((sl) => (
+                        <button key={sl.id} type="button" aria-pressed={sl.id === salleId} onClick={() => choisirSalle(sl.id)}>
+                          {sl.ville}
+                          <small>{sl.nom}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="pick">
                   {filmsAVenir.map((f) => (
                     <button key={f.id} type="button" aria-label={f.titre} aria-pressed={f.id === filmId} onClick={() => choisirFilm(f.id)}>
@@ -275,11 +322,11 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                   <p className="b-sm">
                     {film.genres.join(", ")} · {duree(film.minutes)}
                     {film.realisation ? ` · de ${film.realisation}` : ""}
-                    {film.afrikfilm ? " · tarif AFRIKFILM" : ""}
+                    {afrik ? " · tarif AFRIKFILM" : ""}
                   </p>
                 </div>
                 <div className="stack" style={{ gap: 16 }}>
-                  <h3 className="t-sm">Les séances</h3>
+                  <h3 className="t-sm">Les séances à {salle.ville}</h3>
                   <div className="days">
                     {seancesFilm.map(([jour, liste]) => (
                       <div className="day" key={jour}>
@@ -291,11 +338,11 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                               type="button"
                               className="chip"
                               aria-pressed={s.id === seanceId}
-                              aria-label={`${libelleJour(jour)} à ${s.heure}, ${s.version}`}
+                              aria-label={`${libelleJour(jour)} à ${s.heure}, ${libelleVersion(s)}`}
                               onClick={() => choisirSeance(s.id)}
                             >
                               {s.heure}
-                              <small className="vf">{s.version}</small>
+                              <small className="vf">{libelleVersion(s)}</small>
                             </button>
                           ))}
                         </div>
@@ -322,7 +369,8 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                     Où vous <em>asseyez-vous ?</em>
                   </h1>
                   <p className="lead">
-                    {CINEMA.places} places environ, écran en haut. Touchez les sièges, ou laissez-nous trouver les mieux placés.
+                    {salle.nomComplet} : {salle.places} places environ, écran en haut. Touchez les sièges, ou laissez-nous trouver
+                    les mieux placés.
                   </p>
                 </div>
                 <div className="room-box">
@@ -404,22 +452,23 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                   <div className="stack" style={{ gap: 12 }}>
                     <h2 className="t-md">Qui vient ?</h2>
                     <p className="b-sm">
-                      Par défaut, chaque place est au tarif standard ({fcfa(prixPlace("standard", film.afrikfilm))}). Indiquez les tarifs
-                      réduits : justificatif demandé à l’entrée.
-                      {film.afrikfilm ? " Film africain : tarif AFRIKFILM appliqué." : ""}
+                      Par défaut, chaque place est au tarif standard ({fcfa(prixPlace("standard", afrik))}). Indiquez les tarifs réduits :
+                      justificatif demandé à l’entrée.
+                      {afrik ? " Film africain : tarif AFRIKFILM appliqué." : ""}
+                      {seance.relief ? ` Séance en 3D : lunettes à ${fcfa(LUNETTES_3D)} par place, ajoutées au total.` : ""}
                     </p>
                     <div className="tix">
                       <div className="tix-row">
                         <div>
-                          <p className="t-sm">{TARIFS[0].libelle}</p>
-                          <p className="b-sm">{TARIFS[0].detail}</p>
+                          <p className="t-sm">{tarifs[0].libelle}</p>
+                          <p className="b-sm">{tarifs[0].detail}</p>
                         </div>
                         <output className="t-sm" style={{ minWidth: 132, textAlign: "center" }}>
                           {billets.standard}
                         </output>
-                        <span className="price">{fcfa(prixPlace("standard", film.afrikfilm))}</span>
+                        <span className="price">{fcfa(prixPlace("standard", afrik))}</span>
                       </div>
-                      {REDUITS.map((t) => (
+                      {reduitsDispo.map((t) => (
                         <div className="tix-row" key={t.id}>
                           <div>
                             <p className="t-sm">{t.libelle}</p>
@@ -431,7 +480,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                             libelle={t.libelle}
                             onChange={(n) => setReduits({ ...reduits, [t.id]: n })}
                           />
-                          <span className="price">{fcfa(prixPlace(t.id, film.afrikfilm))}</span>
+                          <span className="price">{fcfa(prixPlace(t.id, afrik))}</span>
                         </div>
                       ))}
                     </div>
@@ -459,10 +508,14 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                   <h1 className="d-lg">
                     Un petit creux <em>avant le film ?</em>
                   </h1>
-                  <p className="lead">C’est facultatif. Tout vous attend au comptoir, avec votre référence. Prix de la carte du Majestic.</p>
+                  <p className="lead">
+                    {salle.confiserie
+                      ? "C’est facultatif. Tout vous attend au comptoir, avec votre référence. Prix de la carte du Majestic."
+                      : `La carte de la confiserie de ${salle.nomComplet} n’est pas encore en ligne : pop-corn et boissons se commandent au comptoir, sur place.`}
+                  </p>
                 </div>
                 <div>
-                  {SNACKS.map((s) => (
+                  {(salle.confiserie ? SNACKS : []).map((s) => (
                     <div className="snack" key={s.id}>
                       <img src={s.img} alt="" />
                       <div>
@@ -560,14 +613,14 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
               <div>
                 <h2 className="d-sm">{film.titre}</h2>
                 <p className="b-sm">
-                  {duree(film.minutes)} · {seance?.salle ?? "Salle principale"}
+                  {duree(film.minutes)} · {salle.nomComplet}
                 </p>
               </div>
             </div>
             <dl>
               <div>
                 <dt>Séance</dt>
-                <dd>{seance ? `${libelleJour(seance.jour)}, ${seance.heure} (${seance.version})` : "À choisir"}</dd>
+                <dd>{seance ? `${libelleJour(seance.jour)}, ${seance.heure} (${libelleVersion(seance)})` : "À choisir"}</dd>
               </div>
               <div>
                 <dt>Places</dt>

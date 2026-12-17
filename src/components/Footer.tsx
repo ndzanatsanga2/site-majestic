@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CINEMA } from "@/data/cinema";
+import { CINEMA, SALLES } from "@/data/cinema";
 
 async function getAnnee() {
   "use cache";
@@ -16,7 +16,7 @@ export default async function Footer() {
             <img src="/img/logo-majestic-nuit.webp" alt="Majestic Cinéma" height={44} />
           </Link>
           <p style={{ maxWidth: "26em" }}>
-            {CINEMA.nomComplet}, {CINEMA.ville}. © {annee} Majestic Cinéma.
+            {SALLES.map((sl) => sl.nomComplet).join(" et ")}. © {annee} Majestic Cinéma.
           </p>
           <p className="b-sm credit">
             Site officiel : <a href={CINEMA.siteOfficiel} target="_blank" rel="noopener noreferrer">majesticcinema.cm</a>
@@ -33,15 +33,18 @@ export default async function Footer() {
           </ul>
         </div>
         <div>
-          <h2>Le cinéma</h2>
+          <h2>Nos cinémas</h2>
           <ul>
-            <li>{CINEMA.adresse}</li>
-            {CINEMA.horaires.map((h) => (
-              <li key={h.j}>
-                {h.j} : {h.h}
+            {SALLES.map((sl) => (
+              <li key={sl.id}>
+                <a href={sl.plan} target="_blank" rel="noopener noreferrer">
+                  {sl.ville} · {sl.nom}
+                </a>
+                <br />
+                {sl.adresse}
               </li>
             ))}
-            <li><a href={CINEMA.plan} target="_blank" rel="noopener noreferrer">Voir le plan</a></li>
+            <li><Link href="/contact">Horaires et accès</Link></li>
           </ul>
         </div>
         <div>

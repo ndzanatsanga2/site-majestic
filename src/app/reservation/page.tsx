@@ -5,7 +5,7 @@ import { getProgramme } from "@/lib/serveur/catalogue";
 
 export const metadata: Metadata = {
   title: "Réserver",
-  description: "Choisissez votre séance et vos places sur le plan de la salle du Majestic Cinéma Yaoundé I University.",
+  description: "Choisissez votre séance et vos places sur le plan de la salle, au Majestic Yaoundé I University ou au Majestic Bessengue à Douala.",
 };
 
 function Attente() {

@@ -1,14 +1,17 @@
 # Reprise — site-majestic
 
-Site et billetterie du **Majestic Cinéma Yaoundé I University** (ancienne salle CanalOlympia du campus de Ngoa-Ekélé, environ 300 places, prix en FCFA).
+Site et billetterie du **Majestic Cinéma au Cameroun**, deux salles d'environ 300 places (anciennes salles CanalOlympia), prix en FCFA :
+- **Yaoundé I University**, campus de Ngoa-Ekélé (`yaounde-1`) ;
+- **Bessengue**, près de la gare CAMRAIL à Douala (`bessengue`), ouverte le 23 décembre 2025.
 Stack : Next.js 16.5 (App Router, `cacheComponents`), React 19.3, TypeScript, PostgreSQL (`postgres`), `qrcode`.
 Design : maquette « Séance » (`src/app/cine.css`), images dans `public/img/`.
 
 ## Données réelles (relevées le 17 décembre 2026)
 - Sources : majesticcinema.cm (programme, grille tarifaire, confiserie, logo) et icicine.com (fiche de la salle, synopsis).
-- `src/data/programme.json` : films et séances de la semaine du 18 au 24 décembre 2026 (heure de Yaoundé). Sert de secours quand il n'y a pas de base.
-- `src/data/tarifs.ts` : Standard 3 000, Enfant 2 500, AFRIKFILM 2 000, Étudiants UY1 1 500, lunettes 3D 1 000, confiserie.
-- `src/data/cinema.ts` : adresse, GPS, téléphone, e-mail, horaires d'ouverture, réseaux sociaux.
+- `src/data/programme.json` : films et séances de la semaine du 18 au 24 décembre 2026 pour les deux salles (heure du Cameroun). Chaque séance a `cinema`, `film`, `debut`, `version` (VF ou VOSTFR) et `relief` (3D). Sert de secours quand il n'y a pas de base.
+- Programme de Douala : affiche officielle de Majestic Bessengue publiée sur IciCiné. Affiche du film Léo : version allemande (seule disponible en grand format).
+- `src/data/tarifs.ts` : Standard 3 000, moins de 18 ans 2 500, étudiants 1 500 (UY1 à Yaoundé), AFRIKFILM 2 000 (Yaoundé seulement), lunettes 3D 1 000 par place (ajoutées automatiquement aux séances 3D), confiserie de Yaoundé (pas de carte publiée pour Douala : pas de snacks en ligne là-bas).
+- `src/data/cinema.ts` : `CINEMA` (le réseau) et `SALLES` (adresse, horaires, libellés des tarifs réduits de chaque salle). Douala : pas de téléphone ni d'horaires publiés.
 - Images : affiches officielles des films, logo Majestic Cameroun, carte de la confiserie ; photos de salle génériques sous licence Freepik (attribution dans le pied de page), faute de photos publiques de la salle.
 
 ## Base de données

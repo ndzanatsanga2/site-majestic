@@ -3,21 +3,48 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Suspense, useState } from "react";
+import { SALLES, type SalleId } from "@/data/cinema";
 import { duree, type Film, type Seance } from "@/lib/reservation";
 import { ProchainesSeances } from "../Seances";
 import { Fleche } from "../Icones";
 
-export default function Affiche({ films, seances }: { films: Film[]; seances: Seance[] }) {
+export default function Affiche({ films: tousLesFilms, seances: toutesLesSeances }: { films: Film[]; seances: Seance[] }) {
+  // Une affiche par ville : le spectateur ne voit que les séances du cinéma où il va.
+  const salles = SALLES.filter((sl) => toutesLesSeances.some((s) => s.cinema === sl.id));
+  const [salleId, setSalleId] = useState<SalleId>(salles[0]?.id ?? SALLES[0].id);
+  const seances = toutesLesSeances.filter((s) => s.cinema === salleId);
+  const films = tousLesFilms.filter((f) => seances.some((s) => s.film === f.id));
   const genres = ["Tous", ...new Set(films.map((f) => f.genres[0]).filter(Boolean))];
   const [g, setG] = useState(0);
-  const liste = films.filter((f) => g === 0 || f.genres.includes(genres[g]));
+  const genre = genres[g] ?? "Tous";
+  const liste = films.filter((f) => genre === "Tous" || f.genres.includes(genre));
+  const iSalle = Math.max(0, salles.findIndex((sl) => sl.id === salleId));
 
-  if (!films.length) {
+  if (!tousLesFilms.length) {
     return <p className="lead">Le programme de la semaine arrive bientôt.</p>;
   }
 
   return (
     <>
+      {salles.length > 1 && (
+        <div className="tabs tabs-salle" style={{ "--n": salles.length } as CSSProperties} role="group" aria-label="Choisir le cinéma">
+          <span className="tabs-ind" style={{ transform: `translateX(${iSalle * 100}%)` }} />
+          {salles.map((sl) => (
+            <button
+              key={sl.id}
+              type="button"
+              aria-pressed={sl.id === salleId}
+              onClick={() => {
+                setSalleId(sl.id);
+                setG(0);
+              }}
+            >
+              {sl.ville}
+              <small>{sl.nom}</small>
+            </button>
+          ))}
+        </div>
+      )}
       {genres.length > 2 && (
         <div className="tabs tabs-5" style={{ "--n": genres.length } as CSSProperties} role="group" aria-label="Filtrer par genre">
           <span className="tabs-ind" style={{ transform: `translateX(${g * 100}%)` }} />
@@ -46,8 +73,9 @@ export default function Affiche({ films, seances }: { films: Film[]; seances: Se
                   <span className="b-sm">{duree(f.minutes)}</span>
                 </div>
                 <p className="b-sm">
-                  {f.genres.join(", ")} · {sf[0]?.version ?? "VF"}
-                  {f.afrikfilm ? " · AFRIKFILM" : ""}
+                  {f.genres.join(", ")} · {[...new Set(sf.map((s) => s.version))].join(", ") || "VF"}
+                  {sf.some((s) => s.relief) ? " · 3D" : ""}
+                  {f.afrikfilm && salleId === "yaounde-1" ? " · AFRIKFILM" : ""}
                 </p>
               </div>
               <Suspense
