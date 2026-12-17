@@ -58,3 +58,8 @@ export function useMesBillets(): Billet[] {
     () => VIDE,
   );
 }
+
+/** Talon détaché : définitif, enregistré sur l'appareil. */
+export function marquerUtilise(ref: string, quand: string) {
+  ecrire(lire().map((x) => (x.ref === ref && !x.utiliseLe ? { ...x, utiliseLe: quand } : x)));
+}
