@@ -50,12 +50,23 @@ export default function Seances({ seances, titre }: { seances: Seance[]; titre: 
 }
 
 /** Les prochaines séances d'un film, sur la carte de l'affiche. */
-export function ProchainesSeances({ seances, titre, max = 3 }: { seances: Seance[]; titre: string; max?: number }) {
+export function ProchainesSeances({
+  seances,
+  titre,
+  max = 3,
+  sansJour = false,
+}: {
+  seances: Seance[];
+  titre: string;
+  max?: number;
+  /** Quand un jour est déjà choisi au-dessus, on n'affiche que l'heure. */
+  sansJour?: boolean;
+}) {
   use(browser("Les séances passées dépendent de l'heure actuelle."));
   const prochaines = seances.filter((s) => !seancePassee(s)).slice(0, max);
   if (!prochaines.length) return <p className="b-sm">Plus de séance cette semaine.</p>;
   return (
-    <div className="times">
+    <div className={sansJour ? "times times-jour" : "times"}>
       {prochaines.map((s) => (
         <Link
           key={s.id}
@@ -63,7 +74,7 @@ export function ProchainesSeances({ seances, titre, max = 3 }: { seances: Seance
           href={`/reservation?seance=${s.id}`}
           aria-label={`Réserver ${titre} à ${salle(s.cinema).ville}, ${libelleJour(s.jour)} à ${s.heure}, ${libelleVersion(s)}`}
         >
-          <small>{libelleJour(s.jour)}</small>
+          {!sansJour && <small>{libelleJour(s.jour)}</small>}
           {s.heure}
           {s.relief || s.version !== "VF" ? <small className="vf">{libelleVersion(s)}</small> : null}
         </Link>

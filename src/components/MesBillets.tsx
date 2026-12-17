@@ -3,6 +3,7 @@
 import { use, useState } from "react";
 import { browser } from "react-dom";
 import Link from "next/link";
+import { Ticket } from "lucide-react";
 import { fcfa } from "@/data/tarifs";
 import { libelleJour, seancePassee } from "@/lib/reservation";
 import { supprimerBillet, useMesBillets } from "@/lib/mesBillets";
@@ -17,7 +18,9 @@ export default function MesBillets() {
   if (!billets.length) {
     return (
       <div className="empty">
-        <img className="ic-img" src="/img/billet.webp" alt="" />
+        <span className="vide-ic">
+          <Ticket size={34} aria-hidden="true" />
+        </span>
         <h2 className="d-sm">Aucun billet pour l’instant</h2>
         <p className="lead">Une fois réservés, vos billets apparaissent ici, même sans connexion.</p>
         <Link className="btn btn-p" href="/reservation">

@@ -109,7 +109,11 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
   const reduitsDispo = tarifs.filter((t) => t.id !== "standard");
   const afrik = !!film && afrikfilmApplique(film, salleId);
 
+  // On remonte en haut du formulaire quand l'étape change, pas au premier affichage.
+  const etapeVue = useRef(etape);
   useEffect(() => {
+    if (etapeVue.current === etape) return;
+    etapeVue.current = etape;
     haut.current?.scrollIntoView({ block: "start" });
   }, [etape]);
 
@@ -285,7 +289,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
             {etape === 1 && (
               <section className="stepbox">
                 <h1 className="d-lg">
-                  Quel film, <em>quelle séance ?</em>
+                  Choisissez votre séance
                 </h1>
                 {sallesOuvertes.length > 1 && (
                   <div className="stack" style={{ gap: 12 }}>
@@ -366,7 +370,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
               <section className="stepbox">
                 <div className="stack" style={{ gap: 12 }}>
                   <h1 className="d-lg">
-                    Où vous <em>asseyez-vous ?</em>
+                    Choisissez vos places
                   </h1>
                   <p className="lead">
                     {salle.nomComplet} : {salle.places} places environ, écran en haut. Touchez les sièges, ou laissez-nous trouver
@@ -431,7 +435,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                       Choisi
                     </span>
                     <span>
-                      <i style={{ background: "repeating-linear-gradient(45deg, #6c6a64 0 2px, transparent 2px 5px)", borderColor: "transparent" }} />
+                      <i style={{ background: "repeating-linear-gradient(45deg, #6e6e6e 0 2px, transparent 2px 5px)", borderColor: "transparent" }} />
                       Réservé
                     </span>
                   </div>
@@ -516,7 +520,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
               <section className="stepbox">
                 <div className="stack" style={{ gap: 12 }}>
                   <h1 className="d-lg">
-                    Un petit creux <em>avant le film ?</em>
+                    Confiserie
                   </h1>
                   <p className="lead">
                     {salle.confiserie
@@ -551,7 +555,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
             {etape === 4 && (
               <form className="stepbox" noValidate onSubmit={payer}>
                 <h1 className="d-lg">
-                  La réservation est <em>à quel nom ?</em>
+                  Vos coordonnées
                 </h1>
                 {fermeEnLigne && (
                   <div className="notice" role="status">
@@ -655,7 +659,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
         <section className="stepbox">
           <div className="stack" style={{ gap: 12 }}>
             <h1 className="d-lg">
-              Bonne séance{billet.nom.trim() ? `, ${billet.nom.trim().split(" ")[0]}` : ""} <em>!</em>
+              Bonne séance{billet.nom.trim() ? `, ${billet.nom.trim().split(" ")[0]}` : ""}
             </h1>
             <p className="lead">
               Vos places sont réservées. Réglez {fcfa(billet.total)} au guichet au moins 20 minutes avant la séance, avec la référence{" "}

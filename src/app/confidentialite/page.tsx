@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import Bandeau from "@/components/Bandeau";
+import { CINEMA } from "@/data/cinema";
+
+export const metadata: Metadata = {
+  title: "Données personnelles",
+  description: "Les informations que le site du Majestic Cinéma enregistre lors d’une réservation, et pourquoi.",
+};
+
+export default function Confidentialite() {
+  return (
+    <>
+      <Bandeau photo="bandeau-contact" chemin={[{ t: "Données personnelles" }]} titre="Données personnelles" />
+      <section className="sec filigrane">
+        <div className="wrap texte-long">
+          <h2 className="d-sm">Ce que nous enregistrons</h2>
+          <p>
+            Pour chaque réservation : votre nom, votre adresse e-mail, votre numéro de téléphone, la séance, les places, les tarifs, la
+            confiserie choisie et le montant à régler.
+          </p>
+
+          <h2 className="d-sm">Pourquoi</h2>
+          <p>
+            Ces informations servent uniquement à tenir votre réservation, à la retrouver au guichet grâce à votre référence et à vous
+            joindre en cas de changement de séance. Elles ne sont ni vendues ni utilisées pour de la publicité.
+          </p>
+
+          <h2 className="d-sm">Sur votre appareil</h2>
+          <p>
+            Vos billets sont aussi gardés dans le navigateur de l’appareil qui a servi à réserver, pour que vous les retrouviez dans « Mes
+            billets ». Le site retient aussi votre choix entre le mode jour et le mode nuit. Il n’utilise pas de cookie publicitaire.
+          </p>
+
+          <h2 className="d-sm">Vos droits</h2>
+          <p>
+            Pour consulter, corriger ou supprimer les informations d’une réservation, écrivez-nous à{" "}
+            <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a> en indiquant votre référence.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

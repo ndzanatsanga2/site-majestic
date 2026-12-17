@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Clapperboard, Home, MapPin, Tag, Ticket } from "lucide-react";
 import { Burger, SoleilLune } from "./Icones";
 import { basculerTheme, useTheme } from "./theme";
 
 const LIENS = [
-  { href: "/films", t: "Films" },
-  { href: "/tarifs", t: "Tarifs" },
-  { href: "/mes-billets", t: "Mes billets" },
-  { href: "/contact", t: "Contact" },
+  { href: "/films", t: "Films", Icone: Clapperboard },
+  { href: "/tarifs", t: "Tarifs", Icone: Tag },
+  { href: "/contact", t: "Cinémas et accès", Icone: MapPin },
 ];
 
 export default function Navbar() {
@@ -33,21 +33,25 @@ export default function Navbar() {
       <header className="hd">
         <div className="wrap hd-in">
           <Link className="logo" href="/" aria-label="Majestic Cinéma Cameroun, accueil">
-            <img className="logo-jour" src="/img/logo-embleme.webp" alt="" width={36} height={36} />
-            <img className="logo-nuit" src="/img/logo-embleme-nuit.webp" alt="" width={36} height={36} />
+            <img src="/img/logo-embleme-nuit.webp" alt="" width={36} height={36} />
             <span className="logo-txt">
               Majestic
               <small>Yaoundé · Douala</small>
             </span>
           </Link>
           <nav className="nav" aria-label="Principale">
-            {LIENS.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={actif(l.href)}>
-                <span>{l.t}</span>
+            {LIENS.map(({ href, t, Icone }) => (
+              <Link key={href} href={href} aria-current={actif(href)}>
+                <Icone size={17} aria-hidden="true" />
+                <span>{t}</span>
               </Link>
             ))}
           </nav>
           <div className="tools">
+            <Link className="tool tool-billets" href="/mes-billets" aria-label="Mes billets" aria-current={actif("/mes-billets")}>
+              <Ticket size={20} aria-hidden="true" />
+              <span className="tool-txt">Mes billets</span>
+            </Link>
             <button
               type="button"
               className="tool"
@@ -56,12 +60,12 @@ export default function Navbar() {
             >
               <SoleilLune />
             </button>
-            <Link className="btn btn-p hd-cta" href="/reservation">
+            <Link className="btn btn-c hd-cta" href="/reservation">
               Réserver
             </Link>
             <button
               type="button"
-              className="tool"
+              className="tool tool-menu"
               aria-label="Menu"
               aria-expanded={ouvert}
               aria-controls="menu-mobile"
@@ -74,16 +78,23 @@ export default function Navbar() {
         {ouvert && (
           <div className="pop pop-menu" id="menu-mobile">
             <nav aria-label="Menu" onClick={() => setOuvert(false)}>
-              <Link href="/">
+              <Link href="/" aria-current={chemin === "/" ? "page" : undefined}>
+                <Home size={22} aria-hidden="true" />
                 <span>Accueil</span>
               </Link>
-              {LIENS.map((l) => (
-                <Link key={l.href} href={l.href} aria-current={actif(l.href)}>
-                  <span>{l.t}</span>
+              {LIENS.map(({ href, t, Icone }) => (
+                <Link key={href} href={href} aria-current={actif(href)}>
+                  <Icone size={22} aria-hidden="true" />
+                  <span>{t}</span>
                 </Link>
               ))}
+              <Link href="/mes-billets" aria-current={actif("/mes-billets")}>
+                <Ticket size={22} aria-hidden="true" />
+                <span>Mes billets</span>
+              </Link>
             </nav>
-            <Link className="btn btn-p" href="/reservation" onClick={() => setOuvert(false)}>
+            <Link className="btn btn-c" href="/reservation" onClick={() => setOuvert(false)}>
+              <Ticket size={18} aria-hidden="true" />
               Réserver ma place
             </Link>
           </div>

@@ -68,7 +68,7 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
     QRCode.toDataURL(`MAJESTIC|${billet.ref}|${billet.seance}|${billet.sieges.join(",")}`, {
       margin: 0,
       width: 240,
-      color: { dark: "#141413", light: "#faf9f5" },
+      color: { dark: "#000000", light: "#ffffff" },
     }).then(setQr, () => setQr(""));
   }, [billet]);
 

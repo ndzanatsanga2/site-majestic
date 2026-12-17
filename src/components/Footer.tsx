@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { CINEMA, SALLES } from "@/data/cinema";
+import { LogoReseau, TRACES_RESEAUX, type Reseau } from "./Reseaux";
 
 async function getAnnee() {
   "use cache";
@@ -9,63 +11,80 @@ async function getAnnee() {
 export default async function Footer() {
   const annee = await getAnnee();
   return (
-    <footer className="ft">
+    <footer className="ft filigrane">
       <div className="wrap ft-grid">
-        <div className="stack" style={{ gap: 12, alignItems: "flex-start" }}>
+        <div className="ft-marque">
           <Link className="logo logo-ft" href="/" aria-label="Majestic Cinéma, accueil">
-            <img src="/img/logo-majestic-nuit.webp" alt="Majestic Cinéma" height={44} />
+            <img src="/img/logo-majestic-nuit.webp" alt="Majestic Cinéma" height={56} />
           </Link>
-          <p style={{ maxWidth: "26em" }}>
-            {SALLES.map((sl) => sl.nomComplet).join(" et ")}. © {annee} Majestic Cinéma.
-          </p>
-          <p className="b-sm credit">
-            Site officiel : <a href={CINEMA.siteOfficiel} target="_blank" rel="noopener noreferrer">majesticcinema.cm</a>
-            <br />
-            Photos de salle : Freepik. Affiches : distributeurs des films.
-          </p>
+          <p>Deux salles de cinéma au Cameroun, à Yaoundé et à Douala. Réservez en ligne, réglez au guichet.</p>
+          <ul className="socials" aria-label="Majestic sur les réseaux sociaux">
+            {CINEMA.reseaux
+              .filter((r): r is (typeof CINEMA.reseaux)[number] & { nom: Reseau } => r.nom in TRACES_RESEAUX)
+              .map((r) => (
+                <li key={r.nom}>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={r.nom}>
+                    <LogoReseau nom={r.nom} />
+                  </a>
+                </li>
+              ))}
+          </ul>
         </div>
         <div>
           <h2>Billetterie</h2>
           <ul>
-            <li><Link href="/films">À l’affiche</Link></li>
-            <li><Link href="/reservation">Réserver</Link></li>
+            <li><Link href="/films">Films à l’affiche</Link></li>
+            <li><Link href="/reservation">Réserver une séance</Link></li>
             <li><Link href="/mes-billets">Mes billets</Link></li>
+            <li><Link href="/tarifs">Tarifs et confiserie</Link></li>
           </ul>
         </div>
         <div>
           <h2>Nos cinémas</h2>
-          <ul>
+          <ul className="ft-salles">
             {SALLES.map((sl) => (
               <li key={sl.id}>
-                <a href={sl.plan} target="_blank" rel="noopener noreferrer">
-                  {sl.ville} · {sl.nom}
-                </a>
-                <br />
-                {sl.adresse}
+                <MapPin size={16} aria-hidden="true" />
+                <span>
+                  <a href={sl.plan} target="_blank" rel="noopener noreferrer">
+                    {sl.nomComplet}
+                  </a>
+                  <small>{sl.adresse}</small>
+                </span>
               </li>
             ))}
-            <li><Link href="/contact">Horaires et accès</Link></li>
+            <li>
+              <Clock size={16} aria-hidden="true" />
+              <Link href="/contact">Horaires et accès</Link>
+            </li>
           </ul>
         </div>
         <div>
-          <h2>Aide</h2>
-          <ul>
-            <li><Link href="/tarifs">Tarifs</Link></li>
-            <li><Link href="/contact">Nous écrire</Link></li>
-            <li><a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a></li>
-            <li><a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a></li>
+          <h2>Nous contacter</h2>
+          <ul className="ft-salles">
+            <li>
+              <Phone size={16} aria-hidden="true" />
+              <a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a>
+            </li>
+            <li>
+              <MessageCircle size={16} aria-hidden="true" />
+              <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            </li>
+            <li>
+              <Mail size={16} aria-hidden="true" />
+              <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a>
+            </li>
           </ul>
         </div>
-        <div>
-          <h2>Suivez-nous</h2>
-          <ul>
-            {CINEMA.reseaux.map((r) => (
-              <li key={r.nom}>
-                <a href={r.url} target="_blank" rel="noopener noreferrer">{r.nom}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
+      </div>
+      <div className="wrap ft-bas">
+        <p>© {annee} Majestic Cinéma Cameroun</p>
+        <ul>
+          <li><Link href="/conditions">Conditions de réservation</Link></li>
+          <li><Link href="/confidentialite">Données personnelles</Link></li>
+          <li><a href={CINEMA.siteOfficiel} target="_blank" rel="noopener noreferrer">majesticcinema.cm</a></li>
+        </ul>
+        <p className="credit">Photos : Freepik. Affiches : distributeurs des films.</p>
       </div>
     </footer>
   );

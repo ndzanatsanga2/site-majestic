@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CINEMA, SALLES } from "@/data/cinema";
+import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import Bandeau from "@/components/Bandeau";
 import Faq from "@/components/Faq";
 import FormContact from "@/components/FormContact";
 
@@ -12,34 +14,36 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
+      <Bandeau
+        photo="bandeau-contact"
+        chemin={[{ t: "Cinémas et accès" }]}
+        titre="Venir au Majestic"
+        texte="Deux cinémas, à Yaoundé et à Douala. Une question sur une séance, un groupe ou la location d’une salle ? Écrivez-nous."
+      />
+      <section className="sec filigrane">
       <div className="wrap">
-        <div className="page-head">
-          <h1 className="d-xl">
-            Venir au <em>Majestic</em>
-          </h1>
-          <p className="lead">Deux salles, à Yaoundé et à Douala. Une question sur une séance, un groupe, la location d’une salle ? Écrivez-nous.</p>
-        </div>
-        <div className="contact" style={{ paddingBottom: "var(--section)" }}>
+        <div className="contact">
           <div className="stack" style={{ gap: 40 }}>
             {SALLES.map((sl) => (
               <section className="stack" style={{ gap: 8 }} key={sl.id} aria-label={sl.nomComplet}>
                 <h2 className="d-sm">
-                  {sl.ville} <em>· {sl.nom}</em>
+                  {sl.nomComplet}
                 </h2>
                 <p className="b-sm">{sl.presentation}</p>
                 <dl className="info">
                   <div>
-                    <dt>Adresse</dt>
+                    <dt><MapPin size={16} aria-hidden="true" />Adresse</dt>
                     <dd>{sl.adresse}</dd>
                     <dd>
                       <a href={sl.plan} target="_blank" rel="noopener noreferrer" className="b-sm">
-                        Ouvrir le plan
+                        <Navigation size={14} aria-hidden="true" />
+                        Itinéraire
                       </a>
                     </dd>
                   </div>
                   {sl.horaires && (
                     <div>
-                      <dt>Horaires</dt>
+                      <dt><Clock size={16} aria-hidden="true" />Horaires</dt>
                       <dd>
                         <table className="horaires">
                           <tbody>
@@ -55,7 +59,7 @@ export default function ContactPage() {
                     </div>
                   )}
                   <div>
-                    <dt>Téléphone</dt>
+                    <dt><Phone size={16} aria-hidden="true" />Téléphone</dt>
                     {sl.telephone && sl.telephoneLien ? (
                       <dd>
                         <a href={`tel:${sl.telephoneLien}`}>{sl.telephone}</a>
@@ -75,7 +79,7 @@ export default function ContactPage() {
             ))}
             <dl className="info">
               <div>
-                <dt>WhatsApp</dt>
+                <dt><MessageCircle size={16} aria-hidden="true" />WhatsApp</dt>
                 <dd>
                   <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">
                     {CINEMA.telephone}
@@ -83,7 +87,7 @@ export default function ContactPage() {
                 </dd>
               </div>
               <div>
-                <dt>E-mail</dt>
+                <dt><Mail size={16} aria-hidden="true" />E-mail</dt>
                 <dd>
                   <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a>
                 </dd>
@@ -93,7 +97,8 @@ export default function ContactPage() {
           <FormContact />
         </div>
       </div>
-      <section className="sec sec-card">
+      </section>
+      <section className="sec sec-card filigrane">
         <div className="wrap split">
           <div className="head">
             <h2 className="d-lg">Questions fréquentes</h2>

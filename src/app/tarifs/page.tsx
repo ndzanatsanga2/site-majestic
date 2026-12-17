@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SALLES } from "@/data/cinema";
 import { AFRIKFILM, LUNETTES_3D, SNACKS, TARIFS, fcfa, tarifsDe } from "@/data/tarifs";
-import { Fleche } from "@/components/Icones";
+import { ArrowRight, Clapperboard, Glasses, GraduationCap, Ticket, Users } from "lucide-react";
+import Bandeau from "@/components/Bandeau";
 
 export const metadata: Metadata = {
   title: "Tarifs",
@@ -13,22 +14,22 @@ export const metadata: Metadata = {
 export default function TarifsPage() {
   return (
     <>
+      <Bandeau
+        photo="bandeau-tarifs"
+        chemin={[{ t: "Tarifs" }]}
+        titre="Tarifs"
+        texte="Les mêmes prix dans nos deux cinémas, à toutes les séances. Justificatif demandé à l’entrée pour les tarifs réduits."
+      />
+      <section className="sec filigrane">
       <div className="wrap">
-        <div className="page-head">
-          <h1 className="d-xl">
-            Les tarifs, <em>sans surprise</em>
-          </h1>
-          <p className="lead">
-            Les grilles officielles de Yaoundé I University et de Bessengue (Douala) : mêmes prix dans les deux salles, à toutes
-            les séances.
-          </p>
-        </div>
         <div className="prices">
           {TARIFS.map((t) => {
             const [y, d] = SALLES.map((sl) => tarifsDe(sl).find((x) => x.id === t.id)!);
             return (
               <div className="price-card" key={t.id}>
-                <img className="ic-img" src="/img/billet.webp" alt="" />
+                <span className="prix-ic">
+                  {t.id === "standard" ? <Ticket size={24} aria-hidden="true" /> : t.id === "enfant" ? <Users size={24} aria-hidden="true" /> : <GraduationCap size={24} aria-hidden="true" />}
+                </span>
                 <h2 className="t-lg">{t.id === "standard" ? t.libelle : t.id === "enfant" ? "Moins de 18 ans" : "Étudiants"}</h2>
                 <strong>{fcfa(t.prix)}</strong>
                 {t.id === "standard" ? (
@@ -44,16 +45,27 @@ export default function TarifsPage() {
             );
           })}
           <div className="price-card is-dark">
-            <img className="ic-img" src="/img/clap.webp" alt="" />
+            <span className="prix-ic">
+              <Clapperboard size={24} aria-hidden="true" />
+            </span>
             <h2 className="t-lg">AFRIKFILM</h2>
             <strong>{fcfa(AFRIKFILM)}</strong>
             <p className="b-sm">
               À Yaoundé, la place pour les films africains. Les étudiants UY1 gardent leur tarif à {fcfa(TARIFS[2].prix)}.
             </p>
           </div>
+          <div className="price-card">
+            <span className="prix-ic">
+              <Glasses size={24} aria-hidden="true" />
+            </span>
+            <h2 className="t-lg">Lunettes 3D</h2>
+            <strong>{fcfa(LUNETTES_3D)}</strong>
+            <p className="b-sm">Par place, en plus du billet, pour les séances en relief. Dans les deux cinémas.</p>
+          </div>
         </div>
       </div>
-      <section className="sec">
+      </section>
+      <section className="sec sec-card filigrane">
         <div className="wrap split">
           <div className="head">
             <h2 className="d-lg">Au comptoir</h2>
@@ -93,7 +105,7 @@ export default function TarifsPage() {
             </div>
             <Link className="btn btn-c" href="/reservation">
               Réserver
-              <Fleche />
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>
