@@ -1,29 +1,90 @@
+"use client";
+
 import Link from "next/link";
-import { CINEMA } from "@/data/cinema";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Burger, SoleilLune } from "./Icones";
+import { basculerTheme, useTheme } from "./theme";
+
+const LIENS = [
+  { href: "/films", t: "Films" },
+  { href: "/tarifs", t: "Tarifs" },
+  { href: "/mes-billets", t: "Mes billets" },
+  { href: "/contact", t: "Contact" },
+];
 
 export default function Navbar() {
+  const [ouvert, setOuvert] = useState(false);
+  const chemin = usePathname();
+  const theme = useTheme();
+
+  // Fermer le menu avec Échap.
+  useEffect(() => {
+    if (!ouvert) return;
+    const f = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  }, [ouvert]);
+
+  const actif = (href: string) => (chemin === href || chemin.startsWith(href + "/") ? "page" : undefined);
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src={CINEMA.logoUrl} alt={CINEMA.nom} className="h-8 w-auto object-contain" />
-            <span className="font-extrabold text-xl text-white tracking-tight">Majestics</span>
-          </div>
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-400">
-            <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
-            <Link href="/films" className="hover:text-white transition-colors">Films</Link>
-            <Link href="/tarifs" className="hover:text-white transition-colors">Tarifs</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-          </div>
-          <Link
-            href="/#billetterie"
-            className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-full text-sm font-semibold transition-colors shadow-lg shadow-red-900/20"
-          >
-            Acheter des billets
+    <div className="hd-sticky">
+      <header className="hd">
+        <div className="wrap hd-in">
+          <Link className="logo" href="/" aria-label="Majestics, accueil">
+            <img src="/img/logo.webp" alt="" width={36} height={36} />
+            <span>Majestics</span>
           </Link>
+          <nav className="nav" aria-label="Principale">
+            {LIENS.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={actif(l.href)}>
+                <span>{l.t}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="tools">
+            <button
+              type="button"
+              className="tool"
+              aria-label={theme === "night" ? "Passer en mode jour" : "Passer en mode nuit"}
+              onClick={basculerTheme}
+            >
+              <SoleilLune />
+            </button>
+            <Link className="btn btn-p hd-cta" href="/reservation">
+              Réserver
+            </Link>
+            <button
+              type="button"
+              className="tool"
+              aria-label="Menu"
+              aria-expanded={ouvert}
+              aria-controls="menu-mobile"
+              onClick={() => setOuvert(!ouvert)}
+            >
+              <Burger />
+            </button>
+          </div>
         </div>
-      </div>
-    </nav>
+        {ouvert && (
+          <div className="pop pop-menu" id="menu-mobile">
+            <nav aria-label="Menu" onClick={() => setOuvert(false)}>
+              <Link href="/">
+                <span>Accueil</span>
+              </Link>
+              {LIENS.map((l) => (
+                <Link key={l.href} href={l.href} aria-current={actif(l.href)}>
+                  <span>{l.t}</span>
+                </Link>
+              ))}
+            </nav>
+            <Link className="btn btn-p" href="/reservation" onClick={() => setOuvert(false)}>
+              Réserver ma place
+            </Link>
+          </div>
+        )}
+      </header>
+    </div>
   );
 }
