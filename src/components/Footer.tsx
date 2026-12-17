@@ -9,53 +9,55 @@ async function getAnnee() {
 export default async function Footer() {
   const annee = await getAnnee();
   return (
-    <footer className="border-t border-zinc-800 bg-black pt-12 pb-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 text-sm text-zinc-400">
-          <div className="space-y-2">
-            <h3 className="text-white font-semibold">Majestics</h3>
-            <p>{CINEMA.adresse}</p>
-            <p>{CINEMA.telephone}</p>
-            <a
-              href={`mailto:${CINEMA.email}`}
-              className="text-zinc-400 hover:text-white underline underline-offset-4"
-            >
-              {CINEMA.email}
-            </a>
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-white font-semibold">Liens</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/" className="hover:text-white">Accueil</Link>
-              </li>
-              <li>
-                <Link href="/films" className="hover:text-white">Films</Link>
-              </li>
-              <li>
-                <Link href="/tarifs" className="hover:text-white">Tarifs</Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-white">Contact</Link>
-              </li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-white font-semibold">Horaires</h3>
-            <p>{CINEMA.heures}</p>
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-white font-semibold">Suivez-nous</h3>
-            <div className="flex gap-3">
-              <a href="#" className="text-zinc-400 hover:text-white">Facebook</a>
-              <a href="#" className="text-zinc-400 hover:text-white">Instagram</a>
-              <a href="#" className="text-zinc-400 hover:text-white">TikTok</a>
-            </div>
-          </div>
+    <footer className="ft">
+      <div className="wrap ft-grid">
+        <div className="stack" style={{ gap: 12, alignItems: "flex-start" }}>
+          <Link className="logo" href="/" aria-label="Majestics, accueil">
+            <img src="/img/logo.webp" alt="" width={36} height={36} />
+            <span>Majestics</span>
+          </Link>
+          <p style={{ maxWidth: "24em" }}>
+            Salle de cinéma à {CINEMA.ville}. © {annee} Majestics.
+          </p>
         </div>
-        <p className="text-zinc-600 text-xs text-center">
-          © {annee} Majestics — Tous droits réservés.
-        </p>
+        <div>
+          <h2>Billetterie</h2>
+          <ul>
+            <li><Link href="/films">À l’affiche</Link></li>
+            <li><Link href="/reservation">Réserver</Link></li>
+            <li><Link href="/mes-billets">Mes billets</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Le cinéma</h2>
+          <ul>
+            <li>{CINEMA.adresse}</li>
+            <li>{CINEMA.heures}</li>
+            <li><a href={CINEMA.plan} target="_blank" rel="noopener noreferrer">Voir le plan</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Aide</h2>
+          <ul>
+            <li><Link href="/tarifs">Tarifs</Link></li>
+            <li><Link href="/contact">Nous écrire</Link></li>
+            <li><a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Suivez-nous</h2>
+          <ul>
+            {CINEMA.reseaux.map((r) => (
+              <li key={r.nom}>
+                {r.url ? (
+                  <a href={r.url} target="_blank" rel="noopener noreferrer">{r.nom}</a>
+                ) : (
+                  <>{r.nom} <span className="todo">[LIEN À COMPLÉTER]</span></>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

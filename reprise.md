@@ -1,25 +1,28 @@
 # Reprise — site-majestic
 
 Site vitrine et billetterie pour la salle de cinéma **Majestics** (Yaoundé, prix en FCFA).
-Stack : Next.js 16.5 (App Router, `cacheComponents` activé), React 19, Tailwind 4, TypeScript.
-Git : 1 seul commit (Create Next App) ; tout le reste n'est pas commité.
+Stack : Next.js 16.5 (App Router, `cacheComponents` activé), React 19.3, TypeScript, `qrcode`.
+Le design reprend la maquette « Séance » (page Cinéma du canevas Nestive) : `src/app/cine.css`, images dans `public/img/`.
 
-## Fait
-- Données provisoires dans `src/data/` : salle, 6 films fictifs, 5 tarifs.
-- `layout.tsx` : Navbar et Footer sur toutes les pages, `lang="fr"`, métadonnées Majestics, thème sombre (`globals.css`).
-- `page.tsx` : bandeau d'accueil et tunnel `BilletterieFlow` (films → séances → places → paiement simulé → confirmation).
-- Pages `/films`, `/tarifs` et `/contact`. Le lien « Connexion » a été retiré, puisqu'il n'existe aucun système de comptes.
-- Bug corrigé : le tunnel se bloquait après le choix du film (aucune date n'était sélectionnée).
-- La lecture de la date se fait au clic, pas pendant le rendu ; l'année du Footer passe par `"use cache"` (règles de Next 16.3+).
-- `npm run build` réussit, `eslint` : 0 erreur (restent 4 avertissements : `<img>` et `CINEMA` importé sans être utilisé dans BilletterieFlow).
+## Pages
+- `/` : façade jour/nuit cliquable, bandeau défilant (pause), films filtrables par genre, coup de projecteur (carrousel 6 s, pause au survol), seau de pop-corn, FAQ, appel à réserver.
+- `/films` et `/films/[id]` : programme, fiche du film avec les séances des 7 prochains jours (séances passées barrées).
+- `/reservation` : tunnel en 5 étapes. Accepte `?film=…&jour=AAAA-MM-JJ&heure=HH:MM`.
+  1. Film, jour (7 jours), horaire (les séances commencées depuis plus de 15 min sont désactivées, heure de Yaoundé).
+  2. Plan de salle 6 × 8, rangs E-F en VIP (+5 000 FCFA), « Meilleures places » pour 1 à 8 personnes, tarifs réduits par personne.
+  3. Pop-corn, boisson, lunettes 3D.
+  4. Nom, e-mail, téléphone camerounais, Orange Money / MTN MoMo / guichet.
+  5. Billet avec QR code, impression/PDF, ajout à l'agenda (.ics), téléchargement du QR.
+- `/mes-billets` : billets gardés sur l'appareil (localStorage), à venir / déjà vus, retrait.
+- `/tarifs`, `/contact` (formulaire qui ouvre la messagerie avec le message prêt).
+- `POST /api/reservations` : vérifie la commande et recalcule le prix côté serveur, renvoie une référence `MJ-XXXXXX`.
+- Thème jour/nuit gardé dans localStorage, sans flash au chargement ; respect de « réduire les animations ».
 
-## Inachevé
-- Le parcours de réservation n'a pas encore été cliqué de bout en bout dans un navigateur.
-- « Retour à l'accueil » (écran de confirmation) pointe vers `/` alors qu'on y est déjà : le tunnel ne revient probablement pas au début.
-- Le paiement est simulé : rien n'est envoyé, aucun e-mail, aucun enregistrement, aucun back-end.
-- Les données (films, tarifs, contacts, liens vers les réseaux sociaux) sont fictives.
+## À faire avant la mise en ligne
+- Paiement : le Mobile Money est **simulé** (aucun débit). Brancher Orange Money / MTN MoMo dans `src/app/api/reservations/route.ts`.
+- Pas de base de données : les sièges « pris » sont simulés (`siegesPris` dans `src/lib/reservation.ts`) et les billets ne sont gardés que sur l'appareil. Il faut une base pour que deux clients ne réservent pas le même siège, et pour envoyer le billet par e-mail.
+- Contenus : films et affiches de démonstration (`src/data/films.ts`), adresse, téléphone, réseaux sociaux et conditions d'annulation entre crochets (`src/data/cinema.ts`), prix des snacks à confirmer (`src/data/tarifs.ts`).
 
-## Prochaines étapes
-1. Tester le parcours complet dans un navigateur (`npm run build && npm start`).
-2. Faire un premier commit.
-3. Plus tard : vrais contenus, paiement (Mobile Money ?), enregistrement des réservations et envoi du billet par e-mail.
+## Vérifié
+- `npm run build` et `eslint` sans erreur.
+- Parcours complet testé dans Chromium (bureau et iPhone 13) : réservation, erreurs de formulaire, billet, « Mes billets », thème nuit.
