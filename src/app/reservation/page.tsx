@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import Reservation from "@/components/Reservation";
 import { getProgramme } from "@/lib/serveur/catalogue";
@@ -11,9 +12,7 @@ export const metadata: Metadata = {
 function Attente() {
   return (
     <div className="wrap stack" style={{ gap: 24, padding: "64px var(--gutter) 96px" }}>
-      <h1 className="d-lg">
-        Quel film, <em>quelle séance ?</em>
-      </h1>
+      <h1 className="d-lg">Choisissez votre séance</h1>
       <p className="lead">Chargement des séances…</p>
     </div>
   );
@@ -26,8 +25,31 @@ async function Contenu() {
 
 export default function PageReservation() {
   return (
-    <Suspense fallback={<Attente />}>
-      <Contenu />
-    </Suspense>
+    <>
+      <div className="bandeau bandeau-mince">
+        <img
+          className="bandeau-img"
+          src="/img/bandeau-reservation.webp"
+          srcSet="/img/bandeau-reservation-m.webp 960w, /img/bandeau-reservation.webp 1920w"
+          sizes="100vw"
+          alt=""
+        />
+        <div className="wrap bandeau-in">
+          <nav className="crumb" aria-label="Fil d’Ariane">
+            <Link href="/">Accueil</Link>
+            <span className="crumb-pas">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">Réservation</span>
+            </span>
+          </nav>
+          <p className="bandeau-titre">Réservation</p>
+        </div>
+      </div>
+      <div className="filigrane">
+        <Suspense fallback={<Attente />}>
+          <Contenu />
+        </Suspense>
+      </div>
+    </>
   );
 }

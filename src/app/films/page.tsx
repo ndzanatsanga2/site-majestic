@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Affiche from "@/components/accueil/Affiche";
+import Bandeau from "@/components/Bandeau";
 import { getProgramme } from "@/lib/serveur/catalogue";
 
 export const metadata: Metadata = {
@@ -10,14 +11,18 @@ export const metadata: Metadata = {
 export default async function FilmsPage() {
   const { films, seances } = await getProgramme();
   return (
-    <div className="wrap" style={{ paddingBottom: "var(--section)" }}>
-      <div className="page-head">
-        <h1 className="d-xl">
-          À l’affiche <em>cette semaine</em>
-        </h1>
-        <p className="lead">Ouvrez une fiche pour toutes les séances, ou touchez un horaire pour réserver directement.</p>
-      </div>
-      <Affiche films={films} seances={seances} />
-    </div>
+    <>
+      <Bandeau
+        photo="bandeau-films"
+        chemin={[{ t: "Films" }]}
+        titre="Films à l’affiche"
+        texte="Choisissez votre cinéma et votre jour, puis touchez un horaire pour réserver directement."
+      />
+      <section className="sec filigrane">
+        <div className="wrap">
+          <Affiche films={films} seances={seances} />
+        </div>
+      </section>
+    </>
   );
 }

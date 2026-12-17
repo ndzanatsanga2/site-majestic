@@ -89,7 +89,7 @@ export function Grain({ style }: { style: CSSProperties }) {
     <svg className="kern" viewBox="0 0 34 34" style={style} aria-hidden="true">
       <path
         d="M9 18c-6-3-3-12 4-10 2-7 13-6 12 1 7 1 7 11 0 12-1 7-11 8-12 2-4 1-6-2-4-5z"
-        fill="#faf9f5"
+        fill="#ffffff"
         stroke="#e8a55a"
         strokeWidth="1.500"
       />
