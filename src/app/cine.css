@@ -870,3 +870,60 @@ ul.facts li { display: inline-flex; align-items: center; min-height: 32px; paddi
 .jours .jour-tous small { text-transform: none; }
 .rapide { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) auto; }
 .vide-ic { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: var(--ink); color: var(--canvas); }
+
+/* ===== Billet : texte lisible, talon définitif ===== */
+.bl { background: #fff; }
+.bl > img { display: block; height: 100%; min-height: 0; }
+.bl-t { position: relative; background: #fff; color: #000; }
+.nv .bl-t .d-md, .bl-t dd { color: #000; }
+.bl-t dt { color: #6e6e6e; }
+.stub:disabled { cursor: default; opacity: 1; }
+.stub[data-torn="true"]:hover { transform: translate(28px, 18px) rotate(9deg); }
+.stub:not([data-torn="true"]):disabled:hover { transform: none; }
+.stub img.qr { width: 96px; padding: 6px; background: #fff; border-radius: 4px; }
+.stub .ref { font-size: 12px; }
+@container (max-width: 767px) {
+  /* Affiche en bandeau au-dessus du texte (Safari étirait l'image sur tout le billet). */
+  .bl { display: flex; flex-direction: column; }
+  .bl > img { height: auto; aspect-ratio: 3 / 2; flex: none; object-position: 50% 25%; }
+  .stub[data-torn="true"], .stub[data-torn="true"]:hover { transform: translate(6px, 24px) rotate(4deg); }
+  .stub img.qr { width: 140px; }
+}
+
+/* fenêtres : confirmation du talon, contrôle à l'entrée */
+dialog.confirme, dialog.controle { border: 0; padding: 0; background: var(--canvas); color: var(--ink); border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, .4); }
+dialog.confirme::backdrop, dialog.controle::backdrop { background: rgba(0, 0, 0, .72); }
+dialog.confirme { width: min(440px, calc(100% - 32px)); padding: 28px; }
+dialog.confirme p { margin: 12px 0 24px; color: var(--body); }
+.confirme-acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
+
+.controle-fond { min-height: 70vh; }
+dialog.controle { width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.controle-tete { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 14px 20px; background: #000; color: #fff; }
+.controle-marque { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.controle-fermer { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; }
+.controle-fermer:hover { background: #262626; }
+.controle-attente { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 48px 24px; color: var(--muted); }
+.tourne { animation: tourne 1s linear infinite; } @keyframes tourne { to { transform: rotate(360deg); } }
+.controle-verdict { display: flex; gap: 16px; align-items: center; padding: 22px 20px; color: #fff; }
+.controle-verdict h1 { margin: 0; font-family: var(--serif); font-weight: 800; font-stretch: 75%; font-variation-settings: "wdth" 75; font-size: 34px; line-height: 1; }
+.controle-verdict p { margin: 6px 0 0; font-size: 15px; opacity: .92; }
+.controle-verdict svg { flex: none; }
+.controle-ok { background: #0f7a3a; }
+.controle-ko { background: #b61918; }
+.controle-corps { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.controle-film { display: flex; gap: 14px; align-items: center; }
+.controle-film img { width: 64px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; flex: none; }
+.controle-film h2 { margin: 0; font-size: 20px; line-height: 1.2; color: var(--ink); }
+.controle-film p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.controle-alerte { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 10px; background: #fff4d6; color: #5c4300; font-size: 14px; }
+.controle-alerte svg { flex: none; margin-top: 2px; }
+.controle dl { margin: 0; display: grid; gap: 10px; }
+.controle dl div { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+.controle dt { color: var(--muted); font-size: 14px; }
+.controle dd { margin: 0; text-align: right; font-weight: 600; color: var(--ink); }
+.controle-places { font-size: 20px; }
+.controle-actions { display: flex; flex-direction: column; gap: 10px; padding: 0 20px 20px; }
+.controle-actions .btn { width: 100%; justify-content: center; }
+.controle-erreur { margin: 0; color: var(--error-text, #b61918); font-size: 14px; }
+html[data-theme="night"] dialog.confirme, html[data-theme="night"] dialog.controle { background: #161616; border: 1px solid #333; }

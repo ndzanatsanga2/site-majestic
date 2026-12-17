@@ -51,6 +51,8 @@ create table if not exists reservations (
   cree_le    timestamptz not null default now()
 );
 create index if not exists reservations_seance on reservations (seance_id);
+-- Talon détaché à l'entrée : le billet ne peut plus servir.
+alter table reservations add column if not exists utilise_le timestamptz;
 
 -- Un siège ne peut être vendu qu'une fois par séance : la clé primaire empêche
 -- deux réservations simultanées du même siège.

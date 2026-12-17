@@ -68,7 +68,28 @@ export type Billet = Commande & {
   total: number;
   creeLe: string;
   statut: "paye" | "a-regler" | "annule";
+  utiliseLe?: string | null; // talon détaché (entrée validée) : définitif
 };
+
+/** Ce que voit le contrôleur en scannant le QR code d'un billet. */
+export type Controle = {
+  ref: string;
+  titre: string;
+  affiche: string;
+  cinema: SalleId;
+  jour: string;
+  heure: string;
+  version: string;
+  relief: boolean;
+  sieges: string[];
+  nom: string;
+  places: number;
+  total: number;
+  statut: Billet["statut"];
+  utiliseLe: string | null;
+};
+
+export const FORMAT_REF = /^MJ-[A-HJ-NP-Z2-9]{6}$/;
 
 /* ---------- dates à l'heure de Yaoundé ---------- */
 
