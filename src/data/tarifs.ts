@@ -1,5 +1,8 @@
-// Tarifs officiels du Majestic Yaoundé I University (grille tarifaire et carte de confiserie
-// publiées sur majesticcinema.cm, relevées le 17 décembre 2026). Prix en FCFA.
+// Tarifs officiels du Majestic Cinéma au Cameroun, relevés le 17 décembre 2026 : grille et carte de
+// confiserie de Yaoundé I University (majesticcinema.cm), affiche du programme de Bessengue (Douala).
+// Prix en FCFA, identiques dans les deux salles ; seuls les libellés des tarifs réduits changent.
+import { salle as trouverSalle, type Salle } from "./cinema";
+
 export type TarifId = "standard" | "enfant" | "etudiant";
 
 export type Tarif = {
@@ -51,6 +54,17 @@ export const MAX_PLACES = 8;
 export function fcfa(n: number): string {
   // Espace fine insécable comme séparateur de milliers, sans dépendre de la locale.
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f") + "\u00a0FCFA";
+}
+
+/** Les tarifs d'une salle, avec ses libellés (Étudiant UY1 à Yaoundé, Junior à Douala…). */
+export function tarifsDe(s: Salle | string): Tarif[] {
+  const sl = typeof s === "string" ? trouverSalle(s) : s;
+  return TARIFS.map((t) => (t.id === "etudiant" ? { ...t, ...sl.etudiant } : t.id === "enfant" ? { ...t, ...sl.enfant } : t));
+}
+
+/** La séance donne droit au tarif AFRIKFILM : film africain, dans une salle qui l'applique. */
+export function afrikfilmApplique(film: { afrikfilm: boolean }, salleId: string): boolean {
+  return film.afrikfilm && trouverSalle(salleId).afrikfilm;
 }
 
 /** Prix d'une place : le tarif AFRIKFILM plafonne le prix des films africains. */

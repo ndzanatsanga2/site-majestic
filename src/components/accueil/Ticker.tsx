@@ -8,8 +8,8 @@ import { useMouvementReduit } from "../useMouvementReduit";
 
 const EXTRAS = [
   { t: "Pop-corn Majestic", img: "/img/popcorn.webp" },
-  { t: "300 places", img: "/img/siege.webp" },
-  { t: "Étudiants UY1 : 1 500 FCFA", img: "/img/billet.webp" },
+  { t: "Yaoundé et Douala", img: "/img/siege.webp" },
+  { t: "Étudiants : 1 500 FCFA", img: "/img/billet.webp" },
 ];
 
 export default function Ticker({ films }: { films: Film[] }) {

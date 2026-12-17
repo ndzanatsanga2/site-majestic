@@ -27,10 +27,15 @@ create table if not exists seances (
   debut     timestamptz not null,
   salle     text not null default 'Salle principale',
   version   text not null default 'VF',
-  annulee   boolean not null default false,
-  unique (film_id, debut)
+  annulee   boolean not null default false
 );
 create index if not exists seances_debut on seances (debut);
+
+-- Plusieurs cinémas (Yaoundé I University, Bessengue à Douala) et séances en 3D.
+alter table seances add column if not exists cinema text not null default 'yaounde-1';
+alter table seances add column if not exists relief boolean not null default false;
+alter table seances drop constraint if exists seances_film_id_debut_key;
+create unique index if not exists seances_cinema_film_debut on seances (cinema, film_id, debut);
 
 create table if not exists reservations (
   ref        text primary key,
@@ -72,7 +77,7 @@ type ProgrammeBrut = {
     realisation: string | null; distribution: string[]; synopsis: string; affiche: string; origine: string | null;
     afrikfilm: boolean; sortie: string | null;
   }[];
-  seances: { film: string; debut: string; version?: string }[];
+  seances: { cinema?: string; film: string; debut: string; version?: string; relief?: boolean }[];
 };
 
 type Requeteur = {
@@ -80,7 +85,7 @@ type Requeteur = {
   begin: <T>(f: (tx: TxSql) => Promise<T>) => PromiseLike<unknown>;
 };
 type TxSql = {
-  (s: TemplateStringsArray, ...v: unknown[]): PromiseLike<{ count: number }>;
+  (s: TemplateStringsArray, ...v: unknown[]): PromiseLike<{ count: number } & { nouvelle?: boolean }[]>;
   unsafe: (q: string) => PromiseLike<unknown>;
   json: (v: unknown) => unknown;
 };
@@ -103,11 +108,13 @@ export async function amorcer(sql: Requeteur, programme: ProgrammeBrut): Promise
         origine = excluded.origine, afrikfilm = excluded.afrikfilm, sortie = excluded.sortie`;
     // Heures du programme = heure de Yaoundé (UTC+1, sans heure d'été).
     const r = await tx`
-      insert into seances (film_id, debut, version)
-      select film, (debut || ':00+01:00')::timestamptz, coalesce(version, 'VF')
-      from jsonb_to_recordset(${tx.json(programme.seances)}::jsonb) as s(film text, debut text, version text)
-      on conflict (film_id, debut) do nothing`;
-    ajoutees = r.count;
+      insert into seances (cinema, film_id, debut, version, relief)
+      select coalesce(cinema, 'yaounde-1'), film, (debut || ':00+01:00')::timestamptz, coalesce(version, 'VF'), coalesce(relief, false)
+      from jsonb_to_recordset(${tx.json(programme.seances)}::jsonb)
+        as s(cinema text, film text, debut text, version text, relief boolean)
+      on conflict (cinema, film_id, debut) do update set version = excluded.version, relief = excluded.relief
+      returning (xmax = 0) as nouvelle`;
+    ajoutees = r.filter((x) => x.nouvelle).length;
   });
   return ajoutees;
 }

@@ -1,7 +1,7 @@
 // Logique de réservation partagée entre le navigateur et le serveur.
 // Aucun accès à la base ici : ce fichier ne contient que des types et des calculs.
-import { MAX_PLACES, SNACKS, TARIFS, prixPlace, type SnackId, type TarifId } from "@/data/tarifs";
-import { CINEMA } from "@/data/cinema";
+import { LUNETTES_3D, MAX_PLACES, SNACKS, afrikfilmApplique, prixPlace, tarifsDe, type SnackId, type TarifId } from "@/data/tarifs";
+import { CINEMA, salle as trouverSalle, type SalleId } from "@/data/cinema";
 
 export type Film = {
   id: string;
@@ -20,13 +20,20 @@ export type Film = {
 
 export type Seance = {
   id: number;
+  cinema: SalleId;
   film: string;
   debut: string; // ISO 8601, en UTC
   jour: string; // AAAA-MM-JJ, heure de Yaoundé
   heure: string; // HH:MM, heure de Yaoundé
   salle: string;
-  version: string;
+  version: string; // VF ou VOSTFR
+  relief: boolean; // séance en 3D
 };
+
+/** « VF », « VOSTFR 3D »… */
+export function libelleVersion(s: Pick<Seance, "version" | "relief">): string {
+  return s.relief ? `${s.version} 3D` : s.version;
+}
 
 export type Paiement = "guichet" | "orange" | "mtn";
 
@@ -47,6 +54,9 @@ export type Commande = {
 /** Billet tel que gardé sur l'appareil : il contient tout ce qu'il faut pour s'afficher hors ligne. */
 export type Billet = Commande & {
   ref: string;
+  cinema?: SalleId; // absent des billets créés avant l'ouverture de Douala sur le site : Yaoundé I
+  version?: string;
+  relief?: boolean;
   film: string;
   titre: string;
   affiche: string;
@@ -132,6 +142,12 @@ export function duree(minutes: number): string {
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
 }
 
+/** Regroupe des séances par salle, dans l'ordre des salles du réseau. */
+export function parSalle(seances: Seance[]): [SalleId, Seance[]][] {
+  const ordre: SalleId[] = ["yaounde-1", "bessengue"];
+  return ordre.map((id) => [id, seances.filter((s) => s.cinema === id)] as [SalleId, Seance[]]).filter(([, l]) => l.length > 0);
+}
+
 /** Regroupe des séances par jour de Yaoundé, dans l'ordre chronologique. */
 export function parJour(seances: Seance[]): [string, Seance[]][] {
   const m = new Map<string, Seance[]>();
@@ -189,16 +205,26 @@ export function nbBillets(billets: Commande["billets"]): number {
   return Object.values(billets).reduce<number>((a, n) => a + (n ?? 0), 0);
 }
 
-export function detailPrix(c: Pick<Commande, "billets" | "snacks">, film: Pick<Film, "afrikfilm">) {
-  const lignesBillets = TARIFS.filter((t) => (c.billets[t.id] ?? 0) > 0).map((t) => ({
-    libelle: `${t.libelle}${film.afrikfilm ? " (AFRIKFILM)" : ""} × ${c.billets[t.id]}`,
-    montant: prixPlace(t.id, film.afrikfilm) * (c.billets[t.id] ?? 0),
-  }));
-  const lignesSnacks = SNACKS.filter((s) => (c.snacks[s.id] ?? 0) > 0).map((s) => ({
-    libelle: `${s.titre} × ${c.snacks[s.id]}`,
-    montant: s.prix * (c.snacks[s.id] ?? 0),
-  }));
-  const lignes = [...lignesBillets, ...lignesSnacks];
+/** Ce qu'il faut savoir de la séance pour calculer le prix. */
+export type ContextePrix = { afrikfilm: boolean; cinema: string; relief: boolean };
+
+export function detailPrix(c: Pick<Commande, "billets" | "snacks">, ctx: ContextePrix) {
+  const afrik = afrikfilmApplique(ctx, ctx.cinema);
+  const lignesBillets = tarifsDe(ctx.cinema)
+    .filter((t) => (c.billets[t.id] ?? 0) > 0)
+    .map((t) => ({
+      libelle: `${t.libelle}${afrik ? " (AFRIKFILM)" : ""} × ${c.billets[t.id]}`,
+      montant: prixPlace(t.id, afrik) * (c.billets[t.id] ?? 0),
+    }));
+  const places = nbBillets(c.billets);
+  const lignesLunettes = ctx.relief && places > 0 ? [{ libelle: `Lunettes 3D × ${places}`, montant: LUNETTES_3D * places }] : [];
+  const lignesSnacks = trouverSalle(ctx.cinema).confiserie
+    ? SNACKS.filter((s) => (c.snacks[s.id] ?? 0) > 0).map((s) => ({
+        libelle: `${s.titre} × ${c.snacks[s.id]}`,
+        montant: s.prix * (c.snacks[s.id] ?? 0),
+      }))
+    : [];
+  const lignes = [...lignesBillets, ...lignesLunettes, ...lignesSnacks];
   return { lignes, total: lignes.reduce((a, l) => a + l.montant, 0) };
 }
 

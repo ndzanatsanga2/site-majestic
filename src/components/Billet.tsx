@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import QRCode from "qrcode";
-import { CINEMA } from "@/data/cinema";
+import { salle } from "@/data/cinema";
 import { fcfa } from "@/data/tarifs";
 import { libelleJourLong, type Billet as TBillet } from "@/lib/reservation";
 import { Grain } from "./Icones";
@@ -10,20 +10,21 @@ import { useMouvementReduit } from "./useMouvementReduit";
 
 /** Fichier .ics pour ajouter la séance à l'agenda du téléphone. */
 function fichierAgenda(b: TBillet) {
+  const sl = salle(b.cinema);
   const debut = new Date(b.debut);
   const fin = new Date(debut.getTime() + (b.minutes + 20) * 60000);
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Majestic Cinema Yaounde I//Billetterie//FR",
+    "PRODID:-//Majestic Cinema Cameroun//Billetterie//FR",
     "BEGIN:VEVENT",
     `UID:${b.ref}@majesticcinema.cm`,
     `DTSTAMP:${f(new Date())}`,
     `DTSTART:${f(debut)}`,
     `DTEND:${f(fin)}`,
-    `SUMMARY:${b.titre} au Majestic Yaoundé I`,
-    `LOCATION:${CINEMA.adresse}`,
+    `SUMMARY:${b.titre} au ${sl.nomComplet}`,
+    `LOCATION:${sl.adresse}`,
     `DESCRIPTION:Réservation ${b.ref} - Places ${b.sieges.join(" ")}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT1H",
@@ -75,6 +76,8 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
   const [grains, setGrains] = useState(() => (festif ? pluie(reduitMaintenant()) : []));
 
   const regler = billet.statut === "a-regler";
+  const sl = salle(billet.cinema);
+  const version = billet.version ? (billet.relief ? `${billet.version} 3D` : billet.version) : "";
 
   return (
     <>
@@ -89,13 +92,18 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
               <h2 className="d-md">{billet.titre}</h2>
               <dl>
                 <div>
+                  <dt>Cinéma</dt>
+                  <dd>{sl.nomComplet}</dd>
+                </div>
+                <div>
                   <dt>Jour</dt>
                   <dd>{libelleJourLong(billet.jour)}</dd>
                 </div>
                 <div>
                   <dt>Heure</dt>
                   <dd>
-                    {billet.heure} · {billet.salle}
+                    {billet.heure}
+                    {version ? ` · ${version}` : ""}
                   </dd>
                 </div>
                 <div>
