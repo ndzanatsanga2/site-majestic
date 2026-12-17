@@ -389,7 +389,16 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                       <span className="spin" aria-hidden="true" /> Chargement des places libres…
                     </p>
                   ) : (
-                    <div className="seats-scroll">
+                    <div
+                      className="seats-scroll"
+                      ref={(el) => {
+                        // Sur petit écran, le plan défile : on l'ouvre centré sur l'allée du milieu.
+                        if (el && !el.dataset.centre && el.scrollWidth > el.clientWidth) {
+                          el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+                          el.dataset.centre = "1";
+                        }
+                      }}
+                    >
                       <div className="seats" role="group" aria-label="Plan de la salle, écran en haut">
                         {RANGS.map((r) => (
                           <div className="srow" key={r}>
@@ -411,6 +420,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                       </div>
                     </div>
                   )}
+                  {planPret && <p className="seats-hint">Faites glisser le plan pour voir toute la salle.</p>}
                   <div className="legend">
                     <span>
                       <i />

@@ -562,3 +562,18 @@ ul.facts li { display: inline-flex; align-items: center; min-height: 32px; paddi
 .salle-titre small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .salles-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .salles-liste li { display: grid; gap: 4px; }
+
+/* ===== Responsive : horaires des cartes et plan de salle sur téléphone ===== */
+.film .chip { gap: 6px; }
+.seats-hint { display: none; margin: 8px 0 0; font-size: 12px; text-align: center; color: var(--on-dark-soft); }
+@container (max-width: 767px) {
+  /* Sur les cartes de l'affiche : une séance par ligne, jour à gauche, heure à droite. */
+  .film .times { display: flex; flex-direction: column; gap: 6px; }
+  .film .chip { width: 100%; min-height: 40px; padding: 0 10px; justify-content: flex-start; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .film .chip small:first-child { flex: 1; text-align: left; font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film .chip small.vf { margin-left: 0; }
+  /* Plan de salle : il défile, on le dit, et les lettres de rang restent visibles. */
+  .seats-hint { display: block; }
+  .seats-scroll .srow > span:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+  .seats-scroll .srow > span:last-child { position: sticky; right: 0; z-index: 1; background: var(--panel); }
+}
