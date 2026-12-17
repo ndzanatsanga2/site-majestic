@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import programme from "@/data/programme.json";
 import { heureLocale, jourLocal, versIso, type Film, type Seance } from "@/lib/reservation";
-import { db } from "./db";
+import { baseConfiguree, db } from "./db";
 
 export type Programme = { films: Film[]; seances: Seance[]; source: "base" | "fichier" };
 
@@ -42,9 +42,9 @@ export async function getProgramme(): Promise<Programme> {
   "use cache";
   cacheTag("programme");
   cacheLife("minutes");
-  const sql = db();
-  if (!sql) return depuisFichier();
+  if (!baseConfiguree()) return depuisFichier();
   try {
+    const sql = (await db())!;
     const seances = await sql<{ id: number; film_id: string; debut: Date; salle: string; version: string }[]>`
       select id, film_id, debut, salle, version from seances
       where not annulee and debut > now() - interval '1 day'

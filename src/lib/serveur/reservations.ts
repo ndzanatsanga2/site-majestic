@@ -26,7 +26,7 @@ type LigneSeance = {
 
 /** Sièges déjà réservés pour une séance (réservations annulées exclues). */
 export async function siegesPris(seanceId: number): Promise<string[]> {
-  const sql = db();
+  const sql = await db();
   if (!sql) return [];
   const r = await sql<{ siege: string }[]>`select siege from sieges_reserves where seance_id = ${seanceId}`;
   return r.map((x) => x.siege);
@@ -36,7 +36,7 @@ export type Resultat = { ok: true; billet: Billet } | { ok: false; statut: numbe
 
 /** Vérifie puis enregistre une réservation. Les sièges sont verrouillés par la base. */
 export async function reserver(c: Commande): Promise<Resultat> {
-  const sql = db();
+  const sql = await db();
   if (!sql) {
     return {
       ok: false,

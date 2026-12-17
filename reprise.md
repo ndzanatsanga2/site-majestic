@@ -12,13 +12,14 @@ Design : maquette « Séance » (`src/app/cine.css`), images dans `public/img/`.
 - Images : affiches officielles des films, logo Majestic Cameroun, carte de la confiserie ; photos de salle génériques sous licence Freepik (attribution dans le pied de page), faute de photos publiques de la salle.
 
 ## Base de données
-- Schéma : `db/schema.sql` (films, seances, reservations, sieges_reserves). La clé primaire (seance_id, siege) empêche deux réservations du même siège, même en simultané (réponse 409).
-- Initialisation et mise à jour du programme : `DATABASE_URL=… npm run db:init` (idempotent : met à jour les films, ajoute les séances manquantes de `programme.json`).
+- Schéma et chargement du programme : `src/lib/serveur/amorcage.ts` (films, seances, reservations, sieges_reserves). La clé primaire (seance_id, siege) empêche deux réservations du même siège, même en simultané.
+- Automatique : dès que `DATABASE_URL` (ou `POSTGRES_URL`) est définie, le site crée les tables au premier accès et ajoute les séances de `programme.json` qui manquent (verrou pour les démarrages simultanés). Rien à lancer à la main.
+- `npm run db:init` fait la même chose depuis un poste (préparer ou vérifier une base).
 - Sans `DATABASE_URL` : le programme vient du fichier, la réservation en ligne est fermée (503) et le site invite à appeler ou à venir au guichet.
 - Programme mis en cache (tag `programme`, quelques minutes).
 
 ## Mise à jour hebdomadaire
-Remplacer les séances dans `src/data/programme.json` (et les films si besoin, avec leur affiche dans `public/img/`), puis lancer `npm run db:init` sur la base de production.
+Remplacer les séances dans `src/data/programme.json` (et les films si besoin, avec leur affiche dans `public/img/`), puis pousser sur `master` : le déploiement ajoute les nouvelles séances à la base.
 
 ## API
 - `GET /api/seances/[id]/sieges` : sièges pris, et `ouvert` (base disponible ou non).
@@ -31,4 +32,4 @@ Remplacer les séances dans `src/data/programme.json` (et les films si besoin, a
 
 ## Vérifié
 - `npm run build` et `eslint` sans erreur.
-- Postgres 16 local : initialisation, réservation via l'API et via le navigateur, siège pris affiché, 4 requêtes simultanées sur le même siège → une seule enregistrée, mode sans base → 503.
+- Postgres 16 local : création automatique des tables sur une base vide, réservation via l'API et via le navigateur, siège pris affiché, 4 requêtes simultanées sur le même siège → une seule enregistrée, mode sans base → 503.
