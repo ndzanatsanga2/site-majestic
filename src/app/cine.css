@@ -412,7 +412,10 @@ a:hover > .arrow, a:hover .arrow, .btn:hover .arrow { transform: translateX(4px)
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body.nv { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-body.nv > main { flex: 1; }
+body.nv > main { flex: 1; background: var(--canvas); }
+/* Fond de page fixé par thème sur html : Safari iPhone ne redessine pas toujours le fond hérité du body. */
+html { background: #faf9f5; color-scheme: light; }
+html[data-theme="night"] { background: #181715; color-scheme: dark; }
 .skip { position: absolute; left: 16px; top: -100px; z-index: 50; padding: 12px 16px; border-radius: var(--r-md); background: var(--ink); color: var(--canvas); }
 .skip:focus { top: 12px; }
 .hd-sticky { position: sticky; top: 0; z-index: 20; }
@@ -577,3 +580,9 @@ ul.facts li { display: inline-flex; align-items: center; min-height: 32px; paddi
   .seats-scroll .srow > span:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
   .seats-scroll .srow > span:last-child { position: sticky; right: 0; z-index: 1; background: var(--panel); }
 }
+
+/* ===== Photo de l'accueil : plein cadre, sans fond visible ===== */
+.house.facade { display: block; padding: 0; background: var(--panel); }
+.house.facade img { object-fit: cover; object-position: 50% 50%; }
+.house.facade:hover img, .facade:active img { transform: none; }
+@container (max-width: 767px) { .house.facade { min-height: 0; padding-bottom: 0; aspect-ratio: 4 / 3; } }
