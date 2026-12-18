@@ -20,12 +20,19 @@ export default function Conditions() {
             La réservation en ligne est gratuite. Vous choisissez un cinéma, une séance et vos places sur le plan de la salle, jusqu'à{" "}
             {MAX_PLACES} places par réservation. Une place réservée n'est plus proposée aux autres spectateurs.
           </p>
+          <p>
+            Un même numéro de téléphone ne peut pas réserver plus de {MAX_PLACES} places pour une même séance. Pour un groupe plus
+            grand, contactez-nous.
+          </p>
           <p>La réservation en ligne ferme 15 minutes après le début de la séance.</p>
 
           <h2 className="d-sm">Le paiement</h2>
           <p>
             Vous réglez au guichet du cinéma, au moins 20 minutes avant la séance, en donnant votre référence de réservation ou en
             montrant le QR code de votre billet. Le paiement en ligne par Orange Money et MTN Mobile Money n'est pas encore ouvert.
+          </p>
+          <p>
+            Une réservation qui n'est pas réglée au début de la séance est annulée et ses places sont remises en vente.
           </p>
 
           <h2 className="d-sm">Les tarifs réduits</h2>
@@ -47,6 +54,10 @@ export default function Conditions() {
           <p>
             Votre billet s'affiche à la fin de la réservation et reste dans <Link href="/mes-billets">Mes billets</Link> sur
             l'appareil utilisé. Il n'est pas nécessaire de l'imprimer.
+          </p>
+          <p>
+            À l'entrée de la salle, le contrôleur scanne le QR code et détache le talon. Un billet ne sert qu'une fois : une copie ou
+            une capture d'écran présentée ensuite est refusée.
           </p>
 
           <h2 className="d-sm">Une question ?</h2>

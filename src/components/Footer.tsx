@@ -82,6 +82,7 @@ export default async function Footer() {
         <ul>
           <li><Link href="/conditions">Conditions de réservation</Link></li>
           <li><Link href="/confidentialite">Données personnelles</Link></li>
+          <li><Link href="/personnel" rel="nofollow">Accès personnel</Link></li>
           <li><a href={CINEMA.siteOfficiel} target="_blank" rel="noopener noreferrer">majesticcinema.cm</a></li>
         </ul>
         <p className="credit">Photos : Freepik. Affiches : distributeurs des films.</p>

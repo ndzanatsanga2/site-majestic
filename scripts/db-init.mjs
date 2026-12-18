@@ -13,7 +13,7 @@ if (!url) {
 }
 
 const local = /localhost|127\.0\.0\.1/.test(url);
-const sql = postgres(url, { ssl: local ? false : "require", max: 1, prepare: false, onnotice: () => {} });
+const sql = postgres(url, { ssl: local ? false : "verify-full", max: 1, prepare: false, onnotice: () => {} });
 const programme = JSON.parse(await readFile(new URL("../src/data/programme.json", import.meta.url), "utf8"));
 
 try {

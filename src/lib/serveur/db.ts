@@ -20,7 +20,8 @@ function connexion(): Sql | null {
   if (!url) return (g.__majesticSql = null);
   const local = /localhost|127\.0\.0\.1/.test(url);
   g.__majesticSql = postgres(url, {
-    ssl: local ? false : "require",
+    // Hors poste local : connexion chiffrée et certificat du serveur vérifié.
+    ssl: local ? false : "verify-full",
     max: 5,
     idle_timeout: 20,
     connect_timeout: 10,

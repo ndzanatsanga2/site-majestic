@@ -12,7 +12,7 @@ type Etat =
   | { t: "chargement" }
   | { t: "introuvable" }
   | { t: "panne" }
-  | { t: "ok"; billet: Controle; juste?: boolean };
+  | { t: "ok"; billet: Controle; personnel: boolean; juste?: boolean };
 
 /** Fenêtre qui s'ouvre chez la personne qui scanne le QR code d'un billet. */
 export default function ControleBillet() {
@@ -27,7 +27,8 @@ export default function ControleBillet() {
       const r = await fetch(`/api/reservations/${encodeURIComponent(ref)}`, { cache: "no-store" });
       if (r.status === 404) return setEtat({ t: "introuvable" });
       if (!r.ok) return setEtat({ t: "panne" });
-      setEtat({ t: "ok", billet: (await r.json()).billet });
+      const d = await r.json();
+      setEtat({ t: "ok", billet: d.billet, personnel: d.personnel === true });
     } catch {
       setEtat({ t: "panne" });
     }
@@ -40,14 +41,21 @@ export default function ControleBillet() {
     charger();
   }, [charger]);
 
-  async function valider() {
+  async function valider(paye: boolean) {
     setEnvoi(true);
     setErreur("");
     try {
-      const r = await fetch(`/api/reservations/${encodeURIComponent(ref)}/valider`, { method: "POST" });
+      const r = await fetch(`/api/reservations/${encodeURIComponent(ref)}/valider`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paye }),
+      });
       const data = await r.json().catch(() => ({}));
-      if (data.billet) setEtat({ t: "ok", billet: data.billet, juste: !data.deja });
-      else setErreur(data.erreur ?? "Validation impossible. Réessayez.");
+      if (r.status === 401) setErreur("Votre session a expiré. Reconnectez-vous à l'accès personnel.");
+      else if (data.erreur) setErreur(data.erreur);
+      if (data.billet) setEtat({ t: "ok", billet: data.billet, personnel: r.status !== 401, juste: r.ok && !data.deja });
+      else if (!data.erreur && r.status !== 401) setErreur("Validation impossible. Réessayez.");
+      boite.current?.scrollTo({ top: 0 });
     } catch {
       setErreur("Pas de connexion. Réessayez.");
     } finally {
@@ -60,10 +68,26 @@ export default function ControleBillet() {
   if (etat.t === "panne") verdict = { cls: "ko", Ic: TriangleAlert, titre: "Vérification impossible", texte: "Le service ne répond pas. Vérifiez la connexion puis réessayez." };
   if (etat.t === "ok") {
     const b = etat.billet;
-    if (b.statut === "annule") verdict = { cls: "ko", Ic: CircleX, titre: "Réservation annulée", texte: "Ce billet ne donne pas accès à la salle." };
+    if (b.statut === "annule")
+      verdict = {
+        cls: "ko",
+        Ic: CircleX,
+        titre: "Réservation annulée",
+        texte:
+          b.motif === "non-reglee"
+            ? "Elle n'a pas été réglée avant le début de la séance : les places ont été libérées."
+            : "Ce billet ne donne pas accès à la salle.",
+      };
     else if (b.utiliseLe && etat.juste) verdict = { cls: "ok", Ic: CircleCheck, titre: "Entrée validée", texte: `Talon détaché à ${heureLocale(new Date(b.utiliseLe))}. Bonne séance.` };
     else if (b.utiliseLe) verdict = { cls: "ko", Ic: CircleX, titre: "Billet déjà utilisé", texte: `Talon détaché le ${libelleJourLong(jourLocal(new Date(b.utiliseLe))).toLowerCase()} à ${heureLocale(new Date(b.utiliseLe))}.` };
-    else verdict = { cls: "ok", Ic: CircleCheck, titre: "Billet valide", texte: "Le talon n'a pas encore été détaché." };
+    else if (b.statut === "a-regler")
+      verdict = {
+        cls: "regler",
+        Ic: TriangleAlert,
+        titre: "À régler avant l'entrée",
+        texte: b.total !== undefined ? `${fcfa(b.total)} à encaisser.` : "Le billet se règle au guichet avant la séance.",
+      };
+    else verdict = { cls: "ok", Ic: CircleCheck, titre: "Billet valide", texte: "Billet réglé. Le talon n'a pas encore été détaché." };
   }
 
   const b = etat.t === "ok" ? etat.billet : null;
@@ -116,8 +140,11 @@ export default function ControleBillet() {
             <div><dt>Séance</dt><dd>{libelleJourLong(b.jour)}, {b.heure}{version ? ` · ${version}` : ""}</dd></div>
             <div><dt>Places</dt><dd className="controle-places">{b.sieges.join(", ") || "non indiquées"}</dd></div>
             <div><dt>Entrées</dt><dd>{b.places}</dd></div>
-            <div><dt>Au nom de</dt><dd>{b.nom}</dd></div>
-            <div><dt>{b.statut === "a-regler" ? "À régler au guichet" : "Total"}</dt><dd>{fcfa(b.total)}{b.statut === "paye" ? " (payé)" : ""}</dd></div>
+            {b.nom !== undefined && <div><dt>Au nom de</dt><dd>{b.nom}</dd></div>}
+            {b.telephone && <div><dt>Téléphone</dt><dd><a href={`tel:${b.telephone.replace(/\s/g, "")}`}>{b.telephone}</a></dd></div>}
+            {b.total !== undefined && (
+              <div><dt>{b.statut === "a-regler" ? "À encaisser" : "Total"}</dt><dd>{fcfa(b.total)}{b.statut === "paye" ? " (payé)" : ""}</dd></div>
+            )}
             <div><dt>Référence</dt><dd className="ref">{b.ref}</dd></div>
           </dl>
         </div>
@@ -125,10 +152,18 @@ export default function ControleBillet() {
 
       <div className="controle-actions">
         {erreur && <p className="controle-erreur" role="alert">{erreur}</p>}
-        {b && b.statut !== "annule" && !b.utiliseLe && (
-          <button type="button" className="btn btn-p" onClick={valider} disabled={envoi}>
-            {envoi ? "Validation…" : "Valider l'entrée et détacher le talon"}
+        {etat.t === "ok" && b && etat.personnel && b.statut !== "annule" && !b.utiliseLe && (
+          <button type="button" className="btn btn-p" onClick={() => valider(b.statut === "a-regler")} disabled={envoi}>
+            {envoi ? "Validation…" : b.statut === "a-regler" ? "Paiement reçu, valider l'entrée" : "Valider l'entrée et détacher le talon"}
           </button>
+        )}
+        {etat.t === "ok" && b && !etat.personnel && b.statut !== "annule" && !b.utiliseLe && (
+          <>
+            <p className="controle-note">Le talon est détaché par le personnel du cinéma, à l'entrée de la salle.</p>
+            <Link className="btn btn-s" href={`/personnel?retour=${encodeURIComponent(`/controle?b=${ref}`)}`}>
+              Accès personnel
+            </Link>
+          </>
         )}
         {etat.t === "panne" && (
           <button type="button" className="btn btn-p" onClick={() => { setEtat({ t: "chargement" }); charger(); }}>

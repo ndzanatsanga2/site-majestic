@@ -53,6 +53,18 @@ create table if not exists reservations (
 create index if not exists reservations_seance on reservations (seance_id);
 -- Talon détaché à l'entrée : le billet ne peut plus servir.
 alter table reservations add column if not exists utilise_le timestamptz;
+-- Annulation (par le personnel, ou réservation non réglée au début de la séance).
+alter table reservations add column if not exists annulee_le timestamptz;
+alter table reservations add column if not exists motif text;
+create index if not exists reservations_statut on reservations (statut) where statut = 'a-regler';
+
+-- Compteurs anti-abus : nombre de requêtes par clé (adresse IP, téléphone…) et par tranche de temps.
+create table if not exists limites (
+  cle     text not null,
+  fenetre timestamptz not null,
+  n       integer not null default 0,
+  primary key (cle, fenetre)
+);
 
 -- Un siège ne peut être vendu qu'une fois par séance : la clé primaire empêche
 -- deux réservations simultanées du même siège.

@@ -1,9 +1,21 @@
 import type { Commande } from "@/lib/reservation";
 import { reserver } from "@/lib/serveur/reservations";
+import { autoriser, ipDe, origineAutorisee, tropDeRequetes } from "@/lib/serveur/limites";
 
 // Enregistre une réservation. Le prix est recalculé et les sièges vérifiés côté serveur,
 // sans faire confiance au navigateur.
 export async function POST(request: Request) {
+  if (!origineAutorisee(request)) return Response.json({ erreurs: { serveur: "Requête refusée." } }, { status: 403 });
+  // Anti-abus : un même accès Internet ne peut pas bloquer toute une salle.
+  // Limites larges : beaucoup de clients partagent la même adresse IP sur les réseaux mobiles.
+  try {
+    const ip = ipDe(request);
+    if (!(await autoriser(`resa:${ip}:10m`, 10, 600)) || !(await autoriser(`resa:${ip}:j`, 40, 86400))) {
+      return tropDeRequetes("Trop de réservations depuis cet accès Internet. Réessayez plus tard ou réservez au guichet.");
+    }
+  } catch (e) {
+    console.error("Limite de réservations indisponible", e);
+  }
   let corps: unknown;
   try {
     corps = await request.json();

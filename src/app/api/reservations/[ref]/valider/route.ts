@@ -1,13 +1,16 @@
 import { validerBillet } from "@/lib/serveur/controle";
+import { origineAutorisee } from "@/lib/serveur/limites";
+import { estPersonnel } from "@/lib/serveur/personnel";
 
-// Détache le talon : définitif, le billet ne peut plus servir.
-export async function POST(_: Request, { params }: { params: Promise<{ ref: string }> }) {
+// Valide l'entrée et détache le talon : personnel connecté uniquement, définitif.
+export async function POST(request: Request, { params }: { params: Promise<{ ref: string }> }) {
+  if (!origineAutorisee(request)) return Response.json({ erreur: "Requête refusée." }, { status: 403 });
+  if (!(await estPersonnel())) return Response.json({ erreur: "Réservé au personnel du cinéma." }, { status: 401 });
   const { ref } = await params;
+  const corps = (await request.json().catch(() => ({}))) as { paye?: unknown };
   try {
-    const { billet, deja } = await validerBillet(ref.toUpperCase());
-    if (!billet) return Response.json({ erreur: "Billet introuvable." }, { status: 404 });
-    if (billet.statut === "annule") return Response.json({ erreur: "Cette réservation est annulée.", billet }, { status: 409 });
-    return Response.json({ billet, deja });
+    const r = await validerBillet(ref.toUpperCase(), corps.paye === true);
+    return Response.json({ billet: r.billet, deja: r.deja, erreur: r.erreur }, { status: r.statut ?? 200 });
   } catch (e) {
     console.error("Validation du billet impossible", e);
     return Response.json({ erreur: "Le service ne répond pas." }, { status: 500 });

@@ -71,7 +71,7 @@ export type Billet = Commande & {
   utiliseLe?: string | null; // talon détaché (entrée validée) : définitif
 };
 
-/** Ce que voit le contrôleur en scannant le QR code d'un billet. */
+/** Ce que voit la personne qui scanne le QR code d'un billet. Nom et montant : personnel seulement. */
 export type Controle = {
   ref: string;
   titre: string;
@@ -82,11 +82,13 @@ export type Controle = {
   version: string;
   relief: boolean;
   sieges: string[];
-  nom: string;
   places: number;
-  total: number;
   statut: Billet["statut"];
   utiliseLe: string | null;
+  motif: string | null; // « non-reglee » : annulée faute de paiement au début de la séance
+  nom?: string;
+  telephone?: string;
+  total?: number;
 };
 
 export const FORMAT_REF = /^MJ-[A-HJ-NP-Z2-9]{6}$/;

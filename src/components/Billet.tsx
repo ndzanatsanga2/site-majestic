@@ -5,9 +5,8 @@ import QRCode from "qrcode";
 import { salle } from "@/data/cinema";
 import { fcfa } from "@/data/tarifs";
 import { heureLocale, libelleJourLong, type Billet as TBillet } from "@/lib/reservation";
-import { marquerUtilise } from "@/lib/mesBillets";
+import { majBillet, marquerUtilise } from "@/lib/mesBillets";
 import { Grain } from "./Icones";
-import { useMouvementReduit } from "./useMouvementReduit";
 
 /** Fichier .ics pour ajouter la séance à l'agenda du téléphone. */
 function fichierAgenda(b: TBillet) {
@@ -62,12 +61,13 @@ function pluie(reduit: boolean): { id: number; st: CSSProperties }[] {
 }
 
 export default function Billet({ billet, festif = false }: { billet: TBillet; festif?: boolean }) {
-  const reduit = useMouvementReduit();
   const [qr, setQr] = useState<string>("");
-  // Talon détaché : définitif. Gardé sur l'appareil et enregistré par la billetterie.
+  // Talon détaché par le contrôleur : définitif. Suivi depuis la billetterie, gardé sur l'appareil.
   const [utilise, setUtilise] = useState<string | null>(billet.utiliseLe ?? null);
-  const [envoi, setEnvoi] = useState(false);
-  const confirmation = useRef<HTMLDialogElement>(null);
+  const [statut, setStatut] = useState(billet.statut);
+  const info = useRef<HTMLDialogElement>(null);
+  // Pluie de pop-corn à l'arrivée du billet (sauf si les animations sont réduites).
+  const [grains, setGrains] = useState(() => (festif ? pluie(reduitMaintenant()) : []));
 
   useEffect(() => {
     // Le QR code ouvre la fiche de contrôle du billet chez la personne qui le scanne.
@@ -79,46 +79,40 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
     }).then(setQr, () => setQr(""));
   }, [billet.ref]);
 
-  // Le talon a peut-être été détaché au contrôle, depuis un autre téléphone.
+  // Tant que le billet est affiché, on suit son état : le talon se détache dès que le contrôleur valide l'entrée.
+  const fini = !!utilise || statut === "annule";
   useEffect(() => {
-    if (billet.utiliseLe) return;
-    let fini = false;
-    fetch(`/api/reservations/${billet.ref}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const quand: string | null | undefined = d?.billet?.utiliseLe;
-        if (!fini && quand) {
-          setUtilise(quand);
-          marquerUtilise(billet.ref, quand);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      fini = true;
+    if (fini) return;
+    let arret = false;
+    const verifier = () => {
+      if (document.hidden) return;
+      fetch(`/api/reservations/${billet.ref}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const b = d?.billet;
+          if (arret || !b) return;
+          if (b.statut !== statut) {
+            setStatut(b.statut);
+            majBillet(billet.ref, { statut: b.statut });
+          }
+          if (b.utiliseLe) {
+            setUtilise(b.utiliseLe);
+            marquerUtilise(billet.ref, b.utiliseLe);
+            if (!reduitMaintenant()) setGrains(pluie(false));
+          }
+        })
+        .catch(() => {});
     };
-  }, [billet.ref, billet.utiliseLe]);
+    verifier();
+    const minuterie = setInterval(verifier, 8000);
+    return () => {
+      arret = true;
+      clearInterval(minuterie);
+    };
+  }, [billet.ref, fini, statut]);
 
-  async function detacher() {
-    setEnvoi(true);
-    let quand = new Date().toISOString();
-    try {
-      const r = await fetch(`/api/reservations/${billet.ref}/valider`, { method: "POST" });
-      const d = await r.json().catch(() => null);
-      if (d?.billet?.utiliseLe) quand = d.billet.utiliseLe;
-    } catch {
-      // Hors connexion : le talon reste détaché sur cet appareil.
-    }
-    setEnvoi(false);
-    confirmation.current?.close();
-    setUtilise(quand);
-    marquerUtilise(billet.ref, quand);
-    setGrains(pluie(reduit));
-  }
 
-  // Pluie de pop-corn à l'arrivée du billet (sauf si les animations sont réduites).
-  const [grains, setGrains] = useState(() => (festif ? pluie(reduitMaintenant()) : []));
-
-  const regler = billet.statut === "a-regler";
+  const regler = statut === "a-regler";
   const sl = salle(billet.cinema);
   const version = billet.version ? (billet.relief ? `${billet.version} 3D` : billet.version) : "";
 
@@ -154,7 +148,7 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
                   <dd>{billet.sieges.join(", ")}</dd>
                 </div>
                 <div>
-                  <dt>{billet.statut === "annule" ? "Réservation annulée" : regler ? "À régler au guichet" : "Total payé"}</dt>
+                  <dt>{statut === "annule" ? "Réservation annulée" : regler ? "À régler au guichet" : "Total payé"}</dt>
                   <dd>{fcfa(billet.total)}</dd>
                 </div>
                 <div>
@@ -172,30 +166,27 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
             type="button"
             className="stub"
             data-torn={String(!!utilise)}
-            disabled={!!utilise || billet.statut === "annule"}
-            aria-label={utilise ? "Talon détaché, entrée validée" : "Détacher le talon à l'entrée de la salle"}
-            onClick={() => confirmation.current?.showModal()}
+            disabled={!!utilise || statut === "annule"}
+            aria-label={utilise ? "Talon détaché, entrée validée" : "Comment le talon est détaché"}
+            onClick={() => info.current?.showModal()}
           >
             {qr ? <img className="qr" src={qr} alt={`QR code du billet ${billet.ref}`} /> : <span className="qr" />}
             <span className="t-md" style={{ color: "inherit" }}>
-              {utilise ? "Entrée validée" : "Détacher le talon"}
+              {utilise ? "Entrée validée" : statut === "annule" ? "Billet annulé" : "À montrer à l'entrée"}
             </span>
             <span className="ref">{utilise ? `Talon détaché à ${heureLocale(new Date(utilise))}` : billet.ref}</span>
           </button>
         </div>
       </div>
-      <dialog ref={confirmation} className="confirme" aria-labelledby={`confirme-${billet.ref}`}>
-        <h2 id={`confirme-${billet.ref}`} className="t-lg">Détacher le talon ?</h2>
+      <dialog ref={info} className="confirme" aria-labelledby={`info-${billet.ref}`}>
+        <h2 id={`info-${billet.ref}`} className="t-lg">À l'entrée de la salle</h2>
         <p>
-          Faites-le devant le contrôleur, à l'entrée de la salle. Une fois détaché, le talon ne peut plus être remis : le
-          billet ne servira plus.
+          Le contrôleur scanne ce QR code et détache le talon. Une fois détaché, il ne peut plus être remis : le billet ne sert
+          qu'une fois.{regler ? ` Pensez à régler ${fcfa(billet.total)} au guichet avant la séance.` : ""}
         </p>
         <div className="confirme-acts">
-          <button type="button" className="btn btn-s" onClick={() => confirmation.current?.close()}>
-            Annuler
-          </button>
-          <button type="button" className="btn btn-p" onClick={detacher} disabled={envoi}>
-            {envoi ? "Un instant…" : "Détacher le talon"}
+          <button type="button" className="btn btn-p" onClick={() => info.current?.close()}>
+            Compris
           </button>
         </div>
       </dialog>
