@@ -62,8 +62,8 @@ export default function Conditions() {
 
           <h2 className="d-sm">Une question ?</h2>
           <p>
-            Pour une réservation, un groupe ou une modification, écrivez-nous à <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a>{" "}
-            ou appelez le <a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a>.
+            Pour une réservation, un groupe ou une modification, écrivez-nous sur{" "}
+            <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> ou appelez le <a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a>.
           </p>
         </div>
       </section>

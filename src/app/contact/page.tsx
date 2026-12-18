@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CINEMA, SALLES } from "@/data/cinema";
-import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import Bandeau from "@/components/Bandeau";
 import Faq from "@/components/Faq";
 import FormContact from "@/components/FormContact";
@@ -84,12 +84,6 @@ export default function ContactPage() {
                   <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">
                     {CINEMA.telephone}
                   </a>
-                </dd>
-              </div>
-              <div>
-                <dt><Mail size={16} aria-hidden="true" />E-mail</dt>
-                <dd>
-                  <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a>
                 </dd>
               </div>
             </dl>

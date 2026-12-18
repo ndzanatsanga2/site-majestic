@@ -42,8 +42,9 @@ export default function Confidentialite() {
 
           <h2 className="d-sm">Vos droits</h2>
           <p>
-            Pour consulter, corriger ou supprimer les informations d'une réservation, écrivez-nous à{" "}
-            <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a> en indiquant votre référence.
+            Pour consulter, corriger ou supprimer les informations d'une réservation, écrivez-nous sur{" "}
+            <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a> au {CINEMA.telephone}, en indiquant votre
+            référence.
           </p>
         </div>
       </section>

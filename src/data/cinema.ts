@@ -11,7 +11,7 @@ export const CINEMA = {
   telephone: "(+237) 654 49 15 92",
   telephoneLien: "+237654491592",
   whatsapp: "https://wa.me/237654491592",
-  email: "info@majesticcinema.com",
+  // Pas d'adresse e-mail publiée qui fonctionne : majesticcinema.com ne reçoit pas de courrier.
   siteOfficiel: "https://majesticcinema.cm",
   reseaux: [
     { nom: "Facebook", url: "https://www.facebook.com/MajesticYde1" },
