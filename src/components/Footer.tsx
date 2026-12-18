@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { CINEMA, SALLES } from "@/data/cinema";
 import { LogoReseau, TRACES_RESEAUX, type Reseau } from "./Reseaux";
 
@@ -69,10 +69,6 @@ export default async function Footer() {
             <li>
               <MessageCircle size={16} aria-hidden="true" />
               <a href={CINEMA.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            </li>
-            <li>
-              <Mail size={16} aria-hidden="true" />
-              <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a>
             </li>
           </ul>
         </div>
