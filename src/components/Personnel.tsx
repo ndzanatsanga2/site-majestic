@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { LockKeyhole, LogOut, RefreshCw, ScanLine } from "lucide-react";
+import { LockKeyhole, LogOut, QrCode, RefreshCw, ScanLine } from "lucide-react";
+import Scanner from "./Scanner";
 import { SALLES, type SalleId } from "@/data/cinema";
 import { fcfa } from "@/data/tarifs";
 import { jourLocal, libelleJourLong, type Controle } from "@/lib/reservation";
@@ -28,7 +29,11 @@ function libelleStatut(b: Controle): string {
 
 export default function Personnel() {
   const router = useRouter();
-  const retour = retourSur(useSearchParams().get("retour"));
+  const params = useSearchParams();
+  const retour = retourSur(params.get("retour"));
+  // ?scan=1 : la caméra s'ouvre directement (bouton « Scanner le billet suivant »).
+  const [scan, setScan] = useState(params.get("scan") === "1");
+  const surRef = useCallback((ref: string) => router.push(`/controle?b=${ref}`), [router]);
   const [session, setSession] = useState<Session>(null);
   const [code, setCode] = useState("");
   const [erreur, setErreur] = useState("");
@@ -135,6 +140,10 @@ export default function Personnel() {
 
   return (
     <div className="stack" style={{ gap: 32 }}>
+      {scan && <Scanner onRef={surRef} onFermer={() => setScan(false)} />}
+      <button type="button" className="btn btn-p perso-scan" onClick={() => setScan(true)}>
+        <QrCode size={24} aria-hidden="true" /> Scanner un billet
+      </button>
       <div className="perso-tete">
         <h1 className="d-lg">Réservations</h1>
         <button type="button" className="btn btn-s" onClick={deconnecter}>
@@ -175,7 +184,7 @@ export default function Personnel() {
       </form>
 
       <p className="b-sm">
-        {libelleJourLong(jour)}. Pour contrôler un billet, scannez son QR code avec l'appareil photo du téléphone connecté ici.
+        {libelleJourLong(jour)}. Pour contrôler un billet, touchez « Scanner un billet » ou tapez sa référence.
       </p>
 
       {seances === null ? (
