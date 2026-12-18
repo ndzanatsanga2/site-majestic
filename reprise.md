@@ -29,10 +29,21 @@ Remplacer les séances dans `src/data/programme.json` (et les films si besoin, a
 ## API
 - `GET /api/seances/[id]/sieges` : sièges pris, et `ouvert` (base disponible ou non).
 - `POST /api/reservations` : vérifie la commande, recalcule le prix, enregistre la réservation (statut « à régler » au guichet) et renvoie le billet `MJ-XXXXXX`.
+- `GET /api/reservations/[ref]` : état du billet (détails complets pour le personnel).
+- `POST /api/reservations/[ref]/valider` (personnel) : valide l'entrée ; `{ "paye": true }` pour un billet encaissé à l'entrée.
+- `POST /api/personnel/connexion | deconnexion`, `GET /api/personnel/session`, `GET /api/personnel/reservations?jour=&cinema=`, `POST /api/personnel/reservations/[ref]` (`encaisser` ou `annuler`).
+
+## Sécurité
+- Accès personnel : `/personnel`, code dans la variable Vercel `PERSONNEL_CODE` (8 caractères minimum ; le changer déconnecte tout le monde). Session de 12 h dans un cookie signé (httpOnly, SameSite=strict).
+- Le personnel connecté voit nom, téléphone et montant au scan du QR code (`/controle?b=REF`), encaisse, valide l'entrée (talon détaché, définitif) et annule. Les autres ne voient que le film, la séance et les places.
+- Anti-abus (compteurs dans la table `limites`) : 10 réservations par IP en 10 min et 40 par jour, 60 lectures de billet par minute, 5 essais de code par quart d'heure ; 8 places au plus par numéro de téléphone et par séance.
+- Réservations non réglées au début de la séance : annulées, places libérées. Réservations supprimées 12 mois après la séance.
+- En-têtes : CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy (`next.config.ts`). Connexion à la base avec vérification du certificat (`verify-full`).
+- Le téléphone du client ne garde ni e-mail ni numéro.
 
 ## À faire
 - Paiement Mobile Money (Orange / MTN) : désactivé, « Bientôt ».
-- Interface d'administration (liste des réservations par séance, encaissement, annulation, saisie du programme).
+- Administration : saisie du programme depuis le site (la liste des réservations, l'encaissement et l'annulation sont dans `/personnel`).
 - À confirmer avec le cinéma : plan réel de la salle (12 rangs × 24 sièges indicatif), classifications d'âge, règles AFRIKFILM, autorisation d'utiliser le logo et les affiches.
 
 ## Vérifié

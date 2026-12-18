@@ -9,8 +9,10 @@ import {
   type Erreurs,
 } from "@/lib/reservation";
 import { salle as trouverSalle } from "@/data/cinema";
+import { MAX_PLACES } from "@/data/tarifs";
 import { db, estErreurUnicite } from "./db";
 import { versSeance } from "./catalogue";
+import { entretenir } from "./entretien";
 
 type LigneSeance = {
   id: number;
@@ -30,6 +32,7 @@ type LigneSeance = {
 export async function siegesPris(seanceId: number): Promise<string[]> {
   const sql = await db();
   if (!sql) return [];
+  await entretenir();
   const r = await sql<{ siege: string }[]>`select siege from sieges_reserves where seance_id = ${seanceId}`;
   return r.map((x) => x.siege);
 }
@@ -56,6 +59,19 @@ export async function reserver(c: Commande): Promise<Resultat> {
   const erreurs = verifierCommande(c, seance, pris);
   if (Object.keys(erreurs).length || !s || !seance) return { ok: false, statut: 422, erreurs };
 
+  // Pas plus de MAX_PLACES places par numéro de téléphone et par séance, toutes réservations confondues.
+  const tel = c.telephone.replace(/\D/g, "").slice(-9);
+  const [deja] = await sql<{ n: number }[]>`
+    select count(*)::int as n from sieges_reserves sr join reservations r on r.ref = sr.ref
+    where sr.seance_id = ${seance.id} and right(regexp_replace(r.telephone, '[^0-9]', '', 'g'), 9) = ${tel}`;
+  if (deja.n + c.sieges.length > MAX_PLACES) {
+    return {
+      ok: false,
+      statut: 422,
+      erreurs: { sieges: `${MAX_PLACES} places maximum par personne pour une séance. Ce numéro en a déjà ${deja.n}.` },
+    };
+  }
+
   // Pas de confiserie en ligne là où la carte n'est pas publiée.
   const snacks = trouverSalle(seance.cinema).confiserie ? c.snacks : {};
   const total = detailPrix({ billets: c.billets, snacks }, { afrikfilm: s.afrikfilm, cinema: seance.cinema, relief: seance.relief }).total;
@@ -77,6 +93,9 @@ export async function reserver(c: Commande): Promise<Resultat> {
       ok: true,
       billet: {
         ...c,
+        // Les coordonnées restent dans la base : le billet gardé sur le téléphone n'en a pas besoin.
+        email: "",
+        telephone: "",
         snacks,
         sieges,
         ref,

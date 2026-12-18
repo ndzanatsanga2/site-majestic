@@ -22,13 +22,22 @@ export default function Confidentialite() {
           <h2 className="d-sm">Pourquoi</h2>
           <p>
             Ces informations servent uniquement à tenir votre réservation, à la retrouver au guichet grâce à votre référence et à vous
-            joindre en cas de changement de séance. Elles ne sont ni vendues ni utilisées pour de la publicité.
+            joindre en cas de changement de séance. Elles ne sont ni vendues ni utilisées pour de la publicité. Seul le personnel du
+            cinéma, avec un code d'accès, voit votre nom et votre numéro. La personne qui scanne le QR code de votre billet sans ce
+            code ne voit que le film, la séance et les places.
+          </p>
+
+          <h2 className="d-sm">Combien de temps</h2>
+          <p>
+            Les réservations sont supprimées automatiquement 12 mois après la séance. Pour limiter les abus, le site garde aussi
+            pendant 2 jours un compteur de réservations par adresse IP, sans autre information.
           </p>
 
           <h2 className="d-sm">Sur votre appareil</h2>
           <p>
             Vos billets sont aussi gardés dans le navigateur de l'appareil qui a servi à réserver, pour que vous les retrouviez dans « Mes
-            billets ». Le site retient aussi votre choix entre le mode jour et le mode nuit. Il n'utilise pas de cookie publicitaire.
+            billets ». Votre e-mail et votre numéro n'y sont pas enregistrés. Le site retient aussi votre choix entre le mode jour et
+            le mode nuit. Il n'utilise pas de cookie publicitaire.
           </p>
 
           <h2 className="d-sm">Vos droits</h2>
