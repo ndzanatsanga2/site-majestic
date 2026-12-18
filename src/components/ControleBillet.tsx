@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CircleCheck, CircleX, TriangleAlert, Ticket, X, LoaderCircle } from "lucide-react";
+import { CircleCheck, CircleX, TriangleAlert, Ticket, X, LoaderCircle, ScanLine } from "lucide-react";
 import { salle } from "@/data/cinema";
 import { fcfa } from "@/data/tarifs";
 import { heureLocale, jourLocal, libelleJourLong, type Controle } from "@/lib/reservation";
@@ -20,9 +21,10 @@ export default function ControleBillet() {
   const [etat, setEtat] = useState<Etat>({ t: "chargement" });
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
-  const boite = useRef<HTMLDialogElement>(null);
+  const boite = useRef<HTMLDivElement>(null);
 
   const charger = useCallback(async () => {
+    if (!/^MJ-[A-HJ-NP-Z2-9]{6}$/.test(ref)) return setEtat({ t: "introuvable" });
     try {
       const r = await fetch(`/api/reservations/${encodeURIComponent(ref)}`, { cache: "no-store" });
       if (r.status === 404) return setEtat({ t: "introuvable" });
@@ -35,8 +37,15 @@ export default function ControleBillet() {
   }, [ref]);
 
   useEffect(() => {
-    const d = boite.current;
-    if (d && !d.open) d.showModal();
+    // La fenêtre couvre la page : la page dessous ne défile plus.
+    const avant = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = avant;
+    };
+  }, []);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement initial depuis l'API
     charger();
   }, [charger]);
@@ -94,13 +103,15 @@ export default function ControleBillet() {
   const autreJour = b && b.jour !== jourLocal();
   const version = b ? (b.relief ? `${b.version} 3D` : b.version) : "";
 
-  return (
-    <dialog ref={boite} className="controle" aria-labelledby="controle-titre" onCancel={(e) => e.preventDefault()}>
+  // Attachée à <body> : aucune section de la page (filigrane, pied de page) ne peut passer devant.
+  return createPortal(
+    <div className="controle-voile">
+    <div ref={boite} className="controle" role="dialog" aria-modal="true" aria-labelledby="controle-titre">
       <div className="controle-tete">
         <span className="controle-marque">
           <Ticket size={18} aria-hidden /> Contrôle du billet
         </span>
-        <Link href="/" className="controle-fermer" aria-label="Fermer">
+        <Link href={etat.t === "ok" && etat.personnel ? "/personnel" : "/"} className="controle-fermer" aria-label="Fermer">
           <X size={20} aria-hidden />
         </Link>
       </div>
@@ -170,8 +181,19 @@ export default function ControleBillet() {
             Réessayer
           </button>
         )}
-        <Link href="/" className="btn btn-s">Fermer</Link>
+        {etat.t === "ok" && etat.personnel ? (
+          <>
+            <Link href="/personnel?scan=1" className="btn btn-p">
+              <ScanLine size={18} aria-hidden="true" /> Scanner le billet suivant
+            </Link>
+            <Link href="/personnel" className="btn btn-s">Retour aux réservations</Link>
+          </>
+        ) : (
+          <Link href="/" className="btn btn-s">Fermer</Link>
+        )}
       </div>
-    </dialog>
+    </div>
+    </div>,
+    document.body,
   );
 }
