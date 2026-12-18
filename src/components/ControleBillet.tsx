@@ -24,6 +24,7 @@ export default function ControleBillet() {
   const boite = useRef<HTMLDivElement>(null);
 
   const charger = useCallback(async () => {
+    if (!/^MJ-[A-HJ-NP-Z2-9]{6}$/.test(ref)) return setEtat({ t: "introuvable" });
     try {
       const r = await fetch(`/api/reservations/${encodeURIComponent(ref)}`, { cache: "no-store" });
       if (r.status === 404) return setEtat({ t: "introuvable" });
