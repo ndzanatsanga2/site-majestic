@@ -7,7 +7,11 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     // Les images du site sont déjà des .webp légers servis depuis /public.
-    rules: { "@next/next/no-img-element": "off" },
+    rules: {
+      "@next/next/no-img-element": "off",
+      // Les textes en français utilisent l'apostrophe droite : seuls > et } restent interdits dans le JSX.
+      "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
+    },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

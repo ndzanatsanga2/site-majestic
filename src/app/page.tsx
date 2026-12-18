@@ -10,10 +10,10 @@ import { fcfa, SNACKS, TARIFS } from "@/data/tarifs";
 import { getProgramme } from "@/lib/serveur/catalogue";
 
 const ETAPES = [
-  { t: "Choisissez votre séance", d: "Le cinéma, le film, le jour et l’heure.", Icone: Clapperboard },
+  { t: "Choisissez votre séance", d: "Le cinéma, le film, le jour et l'heure.", Icone: Clapperboard },
   { t: "Choisissez vos places", d: "Sur le plan de la salle, siège par siège.", Icone: Armchair },
-  { t: "Ajoutez la confiserie", d: "Pop-corn et boissons, prêts au comptoir.", Icone: Popcorn },
-  { t: "Présentez votre billet", d: "Le QR code à l’entrée, réglé au guichet.", Icone: QrCode },
+  { t: "Ajoutez la confiserie", d: "À Yaoundé, pop-corn et boissons à retirer au comptoir.", Icone: Popcorn },
+  { t: "Présentez votre billet", d: "Réglez au guichet, puis montrez le QR code à l'entrée.", Icone: QrCode },
 ];
 
 const PHOTOS_SALLES: Record<string, { src: string; alt: string }> = {
@@ -49,7 +49,7 @@ export default async function Accueil() {
       <section className="sec filigrane" id="affiche">
         <div className="wrap">
           <div className="head head-ligne">
-            <h2 className="d-lg">À l’affiche</h2>
+            <h2 className="d-lg">À l'affiche</h2>
             <Link className="tlink" href="/films">
               Tous les films
               <ArrowRight size={18} aria-hidden="true" />
@@ -71,7 +71,7 @@ export default async function Accueil() {
         <div className="wrap">
           <div className="head">
             <h2 className="d-lg">Réserver en quatre étapes</h2>
-            <p className="lead">Deux minutes en ligne, et votre place vous attend dans la salle.</p>
+            <p className="lead">Vous réservez en ligne et vous réglez au guichet.</p>
           </div>
           <ol className="etapes">
             {ETAPES.map(({ t, d, Icone }, i) => (
@@ -96,7 +96,7 @@ export default async function Accueil() {
         <div className="wrap">
           <div className="head">
             <h2 className="d-lg">Nos deux cinémas</h2>
-            <p className="lead">Même programme, mêmes prix : choisissez la salle la plus proche de chez vous.</p>
+            <p className="lead">Un cinéma à Yaoundé, un à Douala, avec les mêmes prix de places.</p>
           </div>
           <div className="salles-cartes">
             {SALLES.map((sl) => (
@@ -149,7 +149,7 @@ export default async function Accueil() {
             alt="Billets de cinéma, pop-corn et boissons"
           />
           <div className="stack" style={{ gap: 24, alignItems: "flex-start" }}>
-            <h2 className="d-lg">Le pop-corn vous attend</h2>
+            <h2 className="d-lg">Confiserie</h2>
             <p className="lead">
               À Yaoundé, ajoutez la confiserie pendant la réservation et récupérez-la au comptoir avec votre référence. À Douala, elle
               se règle sur place.
@@ -175,7 +175,7 @@ export default async function Accueil() {
         <div className="wrap split">
           <div className="head">
             <h2 className="d-lg">Questions fréquentes</h2>
-            <p className="lead">Paiement, billets, tarifs réduits, 3D : tout ce qu’on nous demande au guichet.</p>
+            <p className="lead">Paiement, billets, tarifs réduits et séances en 3D.</p>
           </div>
           <Faq />
         </div>
@@ -185,8 +185,8 @@ export default async function Accueil() {
         <div className="wrap">
           <div className="cta">
             <div className="stack" style={{ gap: 12 }}>
-              <h2 className="d-lg">La salle s’éteint bientôt</h2>
-              <p className="lead">Choisissez votre place avant les autres.</p>
+              <h2 className="d-lg">Réserver une séance</h2>
+              <p className="lead">Choisissez la séance et vos sièges en ligne, puis réglez au guichet.</p>
             </div>
             <Link className="btn btn-c" href="/reservation">
               Réserver ma place

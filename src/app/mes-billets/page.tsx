@@ -15,7 +15,7 @@ export default function PageMesBillets() {
         photo="bandeau-billets"
         chemin={[{ t: "Mes billets" }]}
         titre="Mes billets"
-        texte="Les billets réservés sur cet appareil. Montrez le QR code à l’entrée de la salle."
+        texte="Les billets réservés sur cet appareil. Montrez le QR code à l'entrée de la salle."
       />
       <section className="sec filigrane">
         <div className="wrap">

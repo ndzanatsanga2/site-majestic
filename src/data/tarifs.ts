@@ -19,7 +19,7 @@ export const TARIFS: Tarif[] = [
     id: "etudiant",
     libelle: "Étudiant UY1",
     prix: 1500,
-    detail: "Étudiants de l’Université de Yaoundé I, sur présentation de la carte de l’année en cours.",
+    detail: "Étudiants de l'Université de Yaoundé I, sur présentation de la carte de l'année en cours.",
   },
 ];
 
@@ -41,10 +41,10 @@ export type Snack = {
 
 export const SNACKS: Snack[] = [
   { id: "popcorn-petit", titre: "Pop-corn, petit", detail: "Le cornet Majestic.", prix: 1000, img: "/img/snack-popcorn.webp" },
-  { id: "popcorn-moyen", titre: "Pop-corn, moyen", detail: "Pour partager, ou pas.", prix: 1500, img: "/img/snack-popcorn.webp" },
-  { id: "soda", titre: "Soda", detail: "Top, Vimto, World Cola, Youzou ou D’jino, au choix au comptoir.", prix: 1000, img: "/img/snack-boissons.webp" },
+  { id: "popcorn-moyen", titre: "Pop-corn, moyen", detail: "Le cornet moyen.", prix: 1500, img: "/img/snack-popcorn.webp" },
+  { id: "soda", titre: "Soda", detail: "Top, Vimto, World Cola, Youzou ou D'jino, au choix au comptoir.", prix: 1000, img: "/img/snack-boissons.webp" },
   { id: "boisson-plus", titre: "Bière ou énergisant", detail: "Castel, Beaufort, Chill ou Booster, au choix au comptoir.", prix: 1500, img: "/img/snack-boissons.webp" },
-  { id: "eau", titre: "Eau minérale", detail: "Bouteille fraîche.", prix: 500, img: "/img/snack-boissons.webp" },
+  { id: "eau", titre: "Eau minérale", detail: "La bouteille.", prix: 500, img: "/img/snack-boissons.webp" },
   { id: "chips", titre: "Chips La Fiesta", detail: "Le sachet.", prix: 1000, img: "/img/snack-biscuits.webp" },
   { id: "cookies", titre: "Cookies Maxon", detail: "Le paquet.", prix: 1000, img: "/img/snack-biscuits.webp" },
 ];

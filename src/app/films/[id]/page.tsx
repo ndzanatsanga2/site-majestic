@@ -33,7 +33,7 @@ export default async function FicheFilm({ params }: PageProps<"/films/[id]">) {
             <img src={film.affiche} alt={`Affiche du film ${film.titre}`} />
           </div>
           <div className="stack fiche-txt">
-            <nav className="crumb" aria-label="Fil d’Ariane">
+            <nav className="crumb" aria-label="Fil d'Ariane">
               <Link href="/">Accueil</Link>
               <span className="crumb-pas">
                 <span aria-hidden="true">/</span>

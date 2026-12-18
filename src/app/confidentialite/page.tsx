@@ -4,7 +4,7 @@ import { CINEMA } from "@/data/cinema";
 
 export const metadata: Metadata = {
   title: "Données personnelles",
-  description: "Les informations que le site du Majestic Cinéma enregistre lors d’une réservation, et pourquoi.",
+  description: "Les informations que le site du Majestic Cinéma enregistre lors d'une réservation, et pourquoi.",
 };
 
 export default function Confidentialite() {
@@ -27,13 +27,13 @@ export default function Confidentialite() {
 
           <h2 className="d-sm">Sur votre appareil</h2>
           <p>
-            Vos billets sont aussi gardés dans le navigateur de l’appareil qui a servi à réserver, pour que vous les retrouviez dans « Mes
-            billets ». Le site retient aussi votre choix entre le mode jour et le mode nuit. Il n’utilise pas de cookie publicitaire.
+            Vos billets sont aussi gardés dans le navigateur de l'appareil qui a servi à réserver, pour que vous les retrouviez dans « Mes
+            billets ». Le site retient aussi votre choix entre le mode jour et le mode nuit. Il n'utilise pas de cookie publicitaire.
           </p>
 
           <h2 className="d-sm">Vos droits</h2>
           <p>
-            Pour consulter, corriger ou supprimer les informations d’une réservation, écrivez-nous à{" "}
+            Pour consulter, corriger ou supprimer les informations d'une réservation, écrivez-nous à{" "}
             <a href={`mailto:${CINEMA.email}`}>{CINEMA.email}</a> en indiquant votre référence.
           </p>
         </div>

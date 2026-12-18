@@ -22,7 +22,7 @@ export default function FormContact() {
       (e.currentTarget.elements.namedItem(premier) as HTMLElement | null)?.focus();
       return;
     }
-    const corps = `${v.message}\n\n— ${v.nom} (${v.email})`;
+    const corps = `${v.message}\n\n${v.nom} (${v.email})`;
     window.location.href = `mailto:${CINEMA.email}?subject=${encodeURIComponent(`[Site] ${v.sujet}`)}&body=${encodeURIComponent(corps)}`;
     setOk(true);
   };
@@ -63,7 +63,7 @@ export default function FormContact() {
       </button>
       {ok && (
         <p className="ok" role="status">
-          Votre messagerie s’ouvre avec le message prêt. Il ne reste qu’à l’envoyer.
+          Votre messagerie s'ouvre avec le message prêt. Il ne reste qu'à l'envoyer.
         </p>
       )}
     </form>

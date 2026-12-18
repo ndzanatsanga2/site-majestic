@@ -8,7 +8,7 @@ import FormContact from "@/components/FormContact";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Adresses, horaires d’ouverture et contact des cinémas Majestic au Cameroun : Yaoundé I University (campus de Ngoa-Ekélé) et Bessengue (Douala).",
+    "Adresses, horaires d'ouverture et contact des cinémas Majestic au Cameroun : Yaoundé I University (campus de Ngoa-Ekélé) et Bessengue (Douala).",
 };
 
 export default function ContactPage() {
@@ -18,7 +18,7 @@ export default function ContactPage() {
         photo="bandeau-contact"
         chemin={[{ t: "Cinémas et accès" }]}
         titre="Venir au Majestic"
-        texte="Deux cinémas, à Yaoundé et à Douala. Une question sur une séance, un groupe ou la location d’une salle ? Écrivez-nous."
+        texte="Deux cinémas, à Yaoundé et à Douala. Une question sur une séance, un groupe ou la location d'une salle ? Écrivez-nous."
       />
       <section className="sec filigrane">
       <div className="wrap">
