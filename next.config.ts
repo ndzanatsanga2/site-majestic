@@ -13,7 +13,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   `connect-src 'self'${apercu}${dev ? " ws:" : ""}`,
-  `frame-src 'none'${apercu}`,
+  apercu ? `frame-src${apercu}` : "frame-src 'none'",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
