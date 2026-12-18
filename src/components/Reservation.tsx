@@ -42,8 +42,8 @@ const ETAPES = [
 
 const PAIEMENTS: { id: Paiement; t: string; d: string }[] = [
   { id: "guichet", t: "Au guichet", d: "Réglez au moins 20 min avant la séance, avec votre référence." },
-  { id: "orange", t: "Orange Money", d: "Bientôt disponible en ligne." },
-  { id: "mtn", t: "MTN Mobile Money", d: "Bientôt disponible en ligne." },
+  { id: "orange", t: "Orange Money", d: "Pas encore disponible." },
+  { id: "mtn", t: "MTN Mobile Money", d: "Pas encore disponible." },
 ];
 
 function Compteur({ n, min = 0, max, onChange, libelle }: { n: number; min?: number; max: number; onChange: (n: number) => void; libelle: string }) {
@@ -146,9 +146,9 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
   if (!film) {
     return (
       <div className="wrap stack" style={{ gap: 24, padding: "64px var(--gutter) 96px" }}>
-        <h1 className="d-lg">Pas de séance à réserver pour l’instant</h1>
+        <h1 className="d-lg">Pas de séance à réserver pour l'instant</h1>
         <p className="lead">
-          Le programme de la semaine prochaine arrive bientôt. Pour toute question, appelez le{" "}
+          Le programme de la semaine prochaine n'est pas encore en ligne. Pour toute question, appelez le{" "}
           <a href={`tel:${CINEMA.telephoneLien}`}>{CINEMA.telephone}</a>.
         </p>
       </div>
@@ -373,8 +373,8 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                     Choisissez vos places
                   </h1>
                   <p className="lead">
-                    {salle.nomComplet} : {salle.places} places environ, écran en haut. Touchez les sièges, ou laissez-nous trouver
-                    les mieux placés.
+                    {salle.nomComplet} : {salle.places} places environ, écran en haut. Touchez les sièges de votre choix, ou utilisez
+                    « Meilleures places ».
                   </p>
                 </div>
                 <div className="room-box">
@@ -383,7 +383,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                   </div>
                   {plan && "erreur" in plan && plan.pour === seanceId ? (
                     <div className="err-box" role="alert" style={{ background: "transparent" }}>
-                      <p>Le plan de la salle n’a pas pu être chargé.</p>
+                      <p>Le plan de la salle n'a pas pu être chargé.</p>
                       <button type="button" className="tlink" style={{ color: "var(--on-dark)" }} onClick={() => setRechargement((x) => x + 1)}>
                         Réessayer
                       </button>
@@ -467,7 +467,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                     <h2 className="t-md">Qui vient ?</h2>
                     <p className="b-sm">
                       Par défaut, chaque place est au tarif standard ({fcfa(prixPlace("standard", afrik))}). Indiquez les tarifs réduits :
-                      justificatif demandé à l’entrée.
+                      justificatif demandé à l'entrée.
                       {afrik ? " Film africain : tarif AFRIKFILM appliqué." : ""}
                       {seance.relief ? ` Séance en 3D : lunettes à ${fcfa(LUNETTES_3D)} par place, ajoutées au total.` : ""}
                     </p>
@@ -524,8 +524,8 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                   </h1>
                   <p className="lead">
                     {salle.confiserie
-                      ? "C’est facultatif. Tout vous attend au comptoir, avec votre référence. Prix de la carte du Majestic."
-                      : `La carte de la confiserie de ${salle.nomComplet} n’est pas encore en ligne : pop-corn et boissons se commandent au comptoir, sur place.`}
+                      ? "Facultatif. Vous la retirez au comptoir avec votre référence. Les prix sont ceux de la carte du Majestic."
+                      : `La carte de la confiserie de ${salle.nomComplet} n'est pas encore en ligne : pop-corn et boissons se commandent au comptoir, sur place.`}
                   </p>
                 </div>
                 <div>
@@ -559,7 +559,7 @@ export default function Reservation({ films, seances }: { films: Film[]; seances
                 </h1>
                 {fermeEnLigne && (
                   <div className="notice" role="status">
-                    La réservation en ligne n’est pas encore ouverte. Réservez au {CINEMA.telephone} ou directement au guichet.
+                    La réservation en ligne n'est pas encore ouverte. Réservez au {CINEMA.telephone} ou directement au guichet.
                   </div>
                 )}
                 <div className="stack" style={{ gap: 20, maxWidth: 560 }}>

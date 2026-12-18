@@ -33,7 +33,7 @@ export default async function Footer() {
         <div>
           <h2>Billetterie</h2>
           <ul>
-            <li><Link href="/films">Films à l’affiche</Link></li>
+            <li><Link href="/films">Films à l'affiche</Link></li>
             <li><Link href="/reservation">Réserver une séance</Link></li>
             <li><Link href="/mes-billets">Mes billets</Link></li>
             <li><Link href="/tarifs">Tarifs et confiserie</Link></li>

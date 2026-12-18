@@ -42,7 +42,7 @@ export default function Ticker({ films }: { films: Film[] }) {
   );
 
   return (
-    <section className="ticker" aria-label="Films à l’affiche" data-paused={String(arrete)}>
+    <section className="ticker" aria-label="Films à l'affiche" data-paused={String(arrete)}>
       <div className="ticker-view">
         <div className="ticker-track">
           {liste(false)}

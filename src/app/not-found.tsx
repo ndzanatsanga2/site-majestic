@@ -13,15 +13,15 @@ export default function PageIntrouvable() {
       />
       <div className="wrap bandeau-in">
         <Clapperboard size={40} aria-hidden="true" />
-        <h1 className="d-xl">Cette page n’existe pas</h1>
-        <p className="lead">Le lien est peut-être ancien, ou la séance n’est plus à l’affiche.</p>
+        <h1 className="d-xl">Cette page n'existe pas</h1>
+        <p className="lead">Le lien est peut-être ancien, ou la séance n'est plus à l'affiche.</p>
         <div className="fiche-acts">
           <Link className="btn btn-c" href="/films">
-            Voir les films à l’affiche
+            Voir les films à l'affiche
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link className="btn btn-o" href="/">
-            Retour à l’accueil
+            Retour à l'accueil
           </Link>
         </div>
       </div>

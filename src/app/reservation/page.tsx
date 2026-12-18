@@ -35,7 +35,7 @@ export default function PageReservation() {
           alt=""
         />
         <div className="wrap bandeau-in">
-          <nav className="crumb" aria-label="Fil d’Ariane">
+          <nav className="crumb" aria-label="Fil d'Ariane">
             <Link href="/">Accueil</Link>
             <span className="crumb-pas">
               <span aria-hidden="true">/</span>

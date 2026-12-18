@@ -53,8 +53,8 @@ export const SALLES: Salle[] = [
     nomComplet: "Majestic Cinéma Yaoundé I University",
     ville: "Yaoundé",
     places: 300,
-    presentation: "L’ancienne salle CanalOlympia du campus de l’Université de Yaoundé I, à Ngoa-Ekélé.",
-    adresse: "Campus de l’Université de Yaoundé I, Ngoa-Ekélé, Yaoundé",
+    presentation: "L'ancienne salle CanalOlympia du campus de l'Université de Yaoundé I, à Ngoa-Ekélé.",
+    adresse: "Campus de l'Université de Yaoundé I, Ngoa-Ekélé, Yaoundé",
     // Coordonnées publiées par IciCiné pour la salle.
     plan: "https://www.openstreetmap.org/?mlat=3.8596089&mlon=11.4964127#map=18/3.8596089/11.4964127",
     telephone: "(+237) 654 49 15 92",
@@ -72,7 +72,7 @@ export const SALLES: Salle[] = [
     afrikfilm: true,
     etudiant: {
       libelle: "Étudiant UY1",
-      detail: "Étudiants de l’Université de Yaoundé I, sur présentation de la carte de l’année en cours.",
+      detail: "Étudiants de l'Université de Yaoundé I, sur présentation de la carte de l'année en cours.",
     },
     enfant: { libelle: "Enfant", detail: "De 3 à 18 ans." },
     confiserie: true,
@@ -84,7 +84,7 @@ export const SALLES: Salle[] = [
     ville: "Douala",
     places: 300,
     presentation:
-      "L’ancienne salle CanalOlympia de Bessengue, près de la gare ferroviaire CAMRAIL, ouverte par Majestic le 23 décembre 2025.",
+      "L'ancienne salle CanalOlympia de Bessengue, près de la gare ferroviaire CAMRAIL, ouverte par Majestic le 23 décembre 2025.",
     adresse: "Quartier Bessengue, près de la gare CAMRAIL, Douala",
     plan: "https://www.google.com/maps/dir/?api=1&destination=Majestic+Cin%C3%A9ma+Bessengue%2C+Gare+Bessengue%2C+Douala%2C+Cameroon",
     telephone: null,
@@ -92,7 +92,7 @@ export const SALLES: Salle[] = [
     horaires: null,
     facebook: "https://www.facebook.com/MajesticCM",
     afrikfilm: false,
-    etudiant: { libelle: "Étudiant", detail: "Sur présentation de la carte d’étudiant de l’année en cours." },
+    etudiant: { libelle: "Étudiant", detail: "Sur présentation de la carte d'étudiant de l'année en cours." },
     enfant: { libelle: "Junior", detail: "Moins de 18 ans." },
     confiserie: false,
   },
@@ -105,7 +105,7 @@ export function salle(id: string | null | undefined): Salle {
 export const FAQ = [
   {
     q: "Comment se passe le paiement ?",
-    r: "Vous réservez vos places en ligne, puis vous réglez au guichet au moins 20 minutes avant la séance, avec votre référence. Le paiement Orange Money et MTN Mobile Money en ligne arrive bientôt.",
+    r: "Vous réservez vos places en ligne, puis vous réglez au guichet au moins 20 minutes avant la séance, avec votre référence. Le paiement en ligne par Orange Money et MTN Mobile Money n'est pas encore ouvert.",
   },
   {
     q: "Dois-je imprimer mon billet ?",
@@ -113,7 +113,7 @@ export const FAQ = [
   },
   {
     q: "Puis-je choisir ma place ?",
-    r: "Oui, sur le plan de la salle. Le bouton « Meilleures places » choisit pour vous les sièges libres les mieux placés, côte à côte. Les places déjà réservées apparaissent hachurées.",
+    r: "Oui, sur le plan de la salle. Le bouton « Meilleures places » choisit des sièges libres côte à côte, au centre de la salle. Les places déjà réservées apparaissent hachurées.",
   },
   {
     q: "Qui a droit aux tarifs réduits ?",

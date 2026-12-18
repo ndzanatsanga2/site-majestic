@@ -187,7 +187,7 @@ export default function Billet({ billet, festif = false }: { billet: TBillet; fe
       <dialog ref={confirmation} className="confirme" aria-labelledby={`confirme-${billet.ref}`}>
         <h2 id={`confirme-${billet.ref}`} className="t-lg">Détacher le talon ?</h2>
         <p>
-          Faites-le devant le contrôleur, à l’entrée de la salle. Une fois détaché, le talon ne peut plus être remis : le
+          Faites-le devant le contrôleur, à l'entrée de la salle. Une fois détaché, le talon ne peut plus être remis : le
           billet ne servira plus.
         </p>
         <div className="confirme-acts">

@@ -109,12 +109,12 @@ export default function ControleBillet() {
           </div>
           {autreJour && b.statut !== "annule" && !b.utiliseLe && (
             <p className="controle-alerte">
-              <TriangleAlert size={18} aria-hidden /> Ce billet est pour le {libelleJourLong(b.jour).toLowerCase()}, pas pour aujourd’hui.
+              <TriangleAlert size={18} aria-hidden /> Ce billet est pour le {libelleJourLong(b.jour).toLowerCase()}, pas pour aujourd'hui.
             </p>
           )}
           <dl>
             <div><dt>Séance</dt><dd>{libelleJourLong(b.jour)}, {b.heure}{version ? ` · ${version}` : ""}</dd></div>
-            <div><dt>Places</dt><dd className="controle-places">{b.sieges.join(", ") || "—"}</dd></div>
+            <div><dt>Places</dt><dd className="controle-places">{b.sieges.join(", ") || "non indiquées"}</dd></div>
             <div><dt>Entrées</dt><dd>{b.places}</dd></div>
             <div><dt>Au nom de</dt><dd>{b.nom}</dd></div>
             <div><dt>{b.statut === "a-regler" ? "À régler au guichet" : "Total"}</dt><dd>{fcfa(b.total)}{b.statut === "paye" ? " (payé)" : ""}</dd></div>
@@ -127,7 +127,7 @@ export default function ControleBillet() {
         {erreur && <p className="controle-erreur" role="alert">{erreur}</p>}
         {b && b.statut !== "annule" && !b.utiliseLe && (
           <button type="button" className="btn btn-p" onClick={valider} disabled={envoi}>
-            {envoi ? "Validation…" : "Valider l’entrée et détacher le talon"}
+            {envoi ? "Validation…" : "Valider l'entrée et détacher le talon"}
           </button>
         )}
         {etat.t === "panne" && (

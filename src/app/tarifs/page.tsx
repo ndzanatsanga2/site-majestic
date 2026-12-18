@@ -18,7 +18,7 @@ export default function TarifsPage() {
         photo="bandeau-tarifs"
         chemin={[{ t: "Tarifs" }]}
         titre="Tarifs"
-        texte="Les mêmes prix dans nos deux cinémas, à toutes les séances. Justificatif demandé à l’entrée pour les tarifs réduits."
+        texte="Les places coûtent le même prix à Yaoundé et à Douala, à toutes les séances. Les tarifs réduits se font sur justificatif, à l'entrée."
       />
       <section className="sec filigrane">
       <div className="wrap">
@@ -70,8 +70,8 @@ export default function TarifsPage() {
           <div className="head">
             <h2 className="d-lg">Au comptoir</h2>
             <p className="lead">
-              La carte de Yaoundé I University, à ajouter pendant la réservation ou sur place. À Douala, la confiserie se règle au
-              comptoir. Lunettes 3D : {fcfa(LUNETTES_3D)} par place pour les séances en relief, dans les deux salles.
+              La carte de Yaoundé I University, à ajouter pendant la réservation ou à commander sur place. À Douala, la confiserie se
+              règle au comptoir.
             </p>
           </div>
           <div>
@@ -100,8 +100,8 @@ export default function TarifsPage() {
         <div className="wrap">
           <div className="cta">
             <div className="stack" style={{ gap: 12 }}>
-              <h2 className="d-lg">Prêt pour la séance ?</h2>
-              <p className="lead">Justificatif demandé à l’entrée pour les tarifs réduits.</p>
+              <h2 className="d-lg">Réserver une séance</h2>
+              <p className="lead">Choisissez la séance et vos sièges en ligne, puis réglez au guichet.</p>
             </div>
             <Link className="btn btn-c" href="/reservation">
               Réserver

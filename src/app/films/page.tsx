@@ -15,7 +15,7 @@ export default async function FilmsPage() {
       <Bandeau
         photo="bandeau-films"
         chemin={[{ t: "Films" }]}
-        titre="Films à l’affiche"
+        titre="Films à l'affiche"
         texte="Choisissez votre cinéma et votre jour, puis touchez un horaire pour réserver directement."
       />
       <section className="sec filigrane">

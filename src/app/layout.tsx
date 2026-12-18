@@ -11,13 +11,13 @@ const mono = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], 
 
 export const metadata: Metadata = {
   title: {
-    default: "Majestic Cinéma Cameroun — Séances et réservation à Yaoundé et Douala",
-    template: "%s — Majestic Cinéma Cameroun",
+    default: "Majestic Cinéma Cameroun | Séances et réservation à Yaoundé et Douala",
+    template: "%s | Majestic Cinéma Cameroun",
   },
   applicationName: "Majestic Cinéma",
   appleWebApp: { title: "Majestic", statusBarStyle: "black" },
   description:
-    "Films à l’affiche, séances de la semaine, tarifs et réservation dans les cinémas Majestic du Cameroun : Yaoundé I University (campus de Ngoa-Ekélé) et Bessengue (Douala).",
+    "Films à l'affiche, séances de la semaine, tarifs et réservation dans les cinémas Majestic du Cameroun : Yaoundé I University (campus de Ngoa-Ekélé) et Bessengue (Douala).",
 };
 
 export const viewport: Viewport = {

@@ -29,7 +29,7 @@ export default function Bandeau({ photo, fond, titre, texte, chemin, children }:
       {fond && <img className="bandeau-img" src={fond} alt="" />}
       <div className="wrap bandeau-in">
         {chemin && (
-          <nav className="crumb" aria-label="Fil d’Ariane">
+          <nav className="crumb" aria-label="Fil d'Ariane">
             <Link href="/">Accueil</Link>
             {chemin.map((c) => (
               <span key={c.t} className="crumb-pas">

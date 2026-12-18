@@ -52,7 +52,7 @@ export default function Affiche({ films: tousLesFilms, seances: toutesLesSeances
   const iSalle = Math.max(0, salles.findIndex((sl) => sl.id === salleId));
 
   if (!tousLesFilms.length) {
-    return <p className="lead">Le programme de la semaine arrive bientôt.</p>;
+    return <p className="lead">Le programme de la semaine n'est pas encore en ligne.</p>;
   }
 
   return (

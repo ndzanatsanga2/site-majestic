@@ -21,7 +21,7 @@ export default function MesBillets() {
         <span className="vide-ic">
           <Ticket size={34} aria-hidden="true" />
         </span>
-        <h2 className="d-sm">Aucun billet pour l’instant</h2>
+        <h2 className="d-sm">Aucun billet pour l'instant</h2>
         <p className="lead">Une fois réservés, vos billets apparaissent ici, même sans connexion.</p>
         <Link className="btn btn-p" href="/reservation">
           Réserver une séance

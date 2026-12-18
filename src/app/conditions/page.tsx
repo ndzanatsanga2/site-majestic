@@ -17,20 +17,20 @@ export default function Conditions() {
         <div className="wrap texte-long">
           <h2 className="d-sm">La réservation</h2>
           <p>
-            La réservation en ligne est gratuite. Vous choisissez un cinéma, une séance et vos places sur le plan de la salle, jusqu’à{" "}
-            {MAX_PLACES} places par réservation. Une place réservée n’est plus proposée aux autres spectateurs.
+            La réservation en ligne est gratuite. Vous choisissez un cinéma, une séance et vos places sur le plan de la salle, jusqu'à{" "}
+            {MAX_PLACES} places par réservation. Une place réservée n'est plus proposée aux autres spectateurs.
           </p>
           <p>La réservation en ligne ferme 15 minutes après le début de la séance.</p>
 
           <h2 className="d-sm">Le paiement</h2>
           <p>
             Vous réglez au guichet du cinéma, au moins 20 minutes avant la séance, en donnant votre référence de réservation ou en
-            montrant le QR code de votre billet. Le paiement en ligne par Orange Money et MTN Mobile Money n’est pas encore ouvert.
+            montrant le QR code de votre billet. Le paiement en ligne par Orange Money et MTN Mobile Money n'est pas encore ouvert.
           </p>
 
           <h2 className="d-sm">Les tarifs réduits</h2>
           <p>
-            Les tarifs moins de 18 ans et étudiant sont accordés sur justificatif, présenté à l’entrée. Le détail des tarifs de chaque
+            Les tarifs moins de 18 ans et étudiant sont accordés sur justificatif, présenté à l'entrée. Le détail des tarifs de chaque
             cinéma est sur la page <Link href="/tarifs">Tarifs</Link>.
           </p>
 
@@ -45,8 +45,8 @@ export default function Conditions() {
 
           <h2 className="d-sm">Votre billet</h2>
           <p>
-            Votre billet s’affiche à la fin de la réservation et reste dans <Link href="/mes-billets">Mes billets</Link> sur
-            l’appareil utilisé. Il n’est pas nécessaire de l’imprimer.
+            Votre billet s'affiche à la fin de la réservation et reste dans <Link href="/mes-billets">Mes billets</Link> sur
+            l'appareil utilisé. Il n'est pas nécessaire de l'imprimer.
           </p>
 
           <h2 className="d-sm">Une question ?</h2>
